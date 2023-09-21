@@ -1,0 +1,1 @@
+from . import soldier_state

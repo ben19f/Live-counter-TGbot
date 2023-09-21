@@ -6,9 +6,15 @@ if not find_dotenv():
 else:
     load_dotenv()
 
+
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 RAPID_API_KEY = os.getenv("RAPID_API_KEY")
 DEFAULT_COMMANDS = (
-    ("start", "Запустить бота"),
+    ("start", "Запустить/перезапустить бота"),
     ("help", "Вывести справку")
 )
+
+DATABASE_LOCATION = os.getenv("DATABASE_LOCATION")
+
+demobilization_spring = '27-03'
+demobilization_autumn = '27-09'

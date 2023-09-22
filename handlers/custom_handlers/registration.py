@@ -38,10 +38,10 @@ def get_date_dismissal(c):
 
         bot.send_message(c.message.chat.id, 'На сколько тебя призвали?',
                          reply_markup=default_kb_inline(['Пол года', 'Год', 'Полтора года', 'Два года'],
-                                                        ['0.5-year', '1-year', '1.5-year', '2-year']))
+                                                        ['183-days', '365-days', '547-days', '730-days']))
 
 
-@bot.callback_query_handler(func=lambda query: query.data.endswith('-year'))
+@bot.callback_query_handler(func=lambda query: query.data.endswith('-days'))
 def get_period_type(call: CallbackQuery):
     with bot.retrieve_data(call.from_user.id) as data:
         data['period_type'] = call.data[0:-5]

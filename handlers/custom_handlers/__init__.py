@@ -1,2 +1,3 @@
 from . import registration
 from . import print_info
+from . import admin_options

@@ -8,3 +8,4 @@ class Soldier(StatesGroup):
     date_dismissal = State()
     subscribe_date = State()
     unsubscribe_date = State()
+

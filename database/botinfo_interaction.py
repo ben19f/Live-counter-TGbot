@@ -1,6 +1,6 @@
 from peewee import SqliteDatabase, Model, AnyField, IntegerField
 from config_data.config import DATABASE_LOCATION
-db = SqliteDatabase(f'{DATABASE_LOCATION}/botinfo.db')
+db = SqliteDatabase(f'{DATABASE_LOCATION}/botinfo_lc.db')
 
 
 class Subscribers(Model):

@@ -2,7 +2,7 @@ from loader import bot
 from telebot.types import Message, CallbackQuery
 from keyboards.inline.default_inline import default_kb_inline
 from datetime import datetime, timedelta
-from database.botinfo_interaction import get_next_phrase, get_soldier_info, get_subscriber_info
+from database.botinfo_interaction import get_next_phrase, get_soldier_info, get_subscriber_info, add_request_to_tab
 from config_data.config import demobilization_autumn, demobilization_spring
 
 
@@ -64,6 +64,7 @@ def print_user_info(call: CallbackQuery):
         # print(soldier)
         # print()
         if soldier.get('date_dismisal') and soldier.get('period_type') and soldier.get('period_type') != 0:
+            add_request_to_tab(subscriber.get('note_id'))
             timestamp = call.message.date
             # Преобразование timestamp в объект datetime
             dt_object = datetime.utcfromtimestamp(timestamp)

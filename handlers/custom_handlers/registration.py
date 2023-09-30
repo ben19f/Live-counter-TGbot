@@ -8,13 +8,13 @@ from database.botinfo_interaction import add_subscriber, update_subscriber_info
 
 @bot.callback_query_handler(func=lambda query: query.data == 'birthday_date')
 def get_user_data(call: CallbackQuery):
-    bot.set_state(call.from_user.id, Subscriber)
+    bot.set_state(call.from_user.id, Subscriber.birthday_date)
     with bot.retrieve_data(call.from_user.id) as data:
-        data['user_id'] = call.from_user.id
-        data['user_nickname'] = call.from_user.username
+        data['subscriber_id'] = call.from_user.id
+        data['subscriber_nickname'] = call.from_user.username
         data['subscribe_date'] = call.message.date
 
-        add_subscriber(data['user_id'], data['user_nickname'], data['subscribe_date'])
+        add_subscriber(data['subscriber_id'], data['subscriber_nickname'], data['subscribe_date'])
     calendar, step = DetailedTelegramCalendar(calendar_id=1).build()
     bot.edit_message_text(f'Выбери в календаре дату рождения\n'
                           f'Select {LSTEP[step]}', message_id=call.message.message_id, chat_id=call.message.chat.id,
@@ -37,14 +37,14 @@ def get_date_birthday(c):
                               c.message.message_id)
 
         bot.send_message(c.message.chat.id, 'во сколько ты родился? (если нажать "пропустить" будет указано время 00:01)',
-                         reply_markup=default_kb_inline(['выбор времени'], ['00:01']))
+                         reply_markup=default_kb_inline(['пропустить'], ['00:01-time']))
 
 
 @bot.callback_query_handler(func=lambda query: query.data.endswith('-time'))
 def get_birthtime(call: CallbackQuery):
     with bot.retrieve_data(call.from_user.id) as data:
-        data['birthtime'] = call.data[0:-5]
-        update_subscriber_info(data['user_id'], data['birthday_date'], data['birthtime'])
+        data['birth_time'] = call.data[0:-5]
+        update_subscriber_info(data['subscriber_id'], data['birthday_date'], data['birth_time'])
 
     bot.edit_message_text("Данные записаны!", message_id=call.message.message_id,
                           chat_id=call.message.chat.id, reply_markup=None)

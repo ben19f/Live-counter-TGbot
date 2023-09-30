@@ -152,7 +152,7 @@ def get_subscriber_info(subscriber_id):
             'response_date': query.get().response_date,
             'counter_reports': query.get().counter_reports
         }
-        print(sinfo)
+        # print(sinfo)
         return sinfo
     else:
         return None

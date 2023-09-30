@@ -3,7 +3,7 @@ from telebot.types import Message, CallbackQuery
 from keyboards.inline.default_inline import default_kb_inline
 from datetime import datetime, timedelta
 from database.botinfo_interaction import get_next_phrase, get_subscriber_info, add_request_to_tab
-
+import pytz
 
 # def order_day(dismissal_day):
 #     spring = datetime.strptime(demobilization_spring, '%d-%m')
@@ -63,31 +63,64 @@ def print_user_info(call: CallbackQuery):
     if subscriber:
         # print(soldier)
         if subscriber['birthday_date'] and subscriber['birth_time']:
-
-
             add_request_to_tab(subscriber['subscriber_id'])
             timestamp = call.message.date
-            # Преобразование timestamp в объект datetime
-            dt_object = datetime.utcfromtimestamp(timestamp)
-            # =================== заношу даты в переменные
-            # finish_date = datetime.strptime(soldier.get('date_dismisal'), '%Y-%m-%d')
-            today = datetime.strptime(dt_object.strftime('%Y-%m-%d'+' 00:00:00'), '%Y-%m-%d %H:%M:%S')
-            today_formatted_date = dt_object.strftime('%d-%m-%Y')
-            # =================== считаю дни до приказа
-            # my_order_day = order_day(soldier.get('date_dismisal'))
-            # day_before_order = (my_order_day - today).days
-            # ========= получаю цитату
+            # Установите желаемый часовой пояс
+            desired_timezone = pytz.timezone('Europe/Moscow')  # Пример: Часовой пояс Москвы
+
+
+            # =================== считаю возраст
+            # Разделите день и время
+            date_parts = subscriber['birthday_date'].split('-')
+            time_parts = subscriber['birth_time'].split(':')
+            # Преобразуйте строки в числа
+            year = int(date_parts[0])
+            month = int(date_parts[1])
+            day = int(date_parts[2])
+            hour = int(time_parts[0])
+            minute = int(time_parts[1])
+
+            # Создайте объект datetime
+            dob = datetime(year, month, day, hour, minute)
+            # ========================отформатировал др  теперь считаю
+
+            # Преобразуйте timestamp в объект datetime с учетом часового пояса
+            current_datetime = datetime.fromtimestamp(timestamp, tz=desired_timezone)
+
+            # Преобразуйте дату рождения в тот же часовой пояс
+            dob = dob.replace(tzinfo=desired_timezone)
+
+            # Рассчитайте возраст
+            age = current_datetime - dob
+
+            # Округлите возраст до минут
+            age_minutes = age.total_seconds() // 60
+            age_hours = age_minutes / 60
+            age_days = age_hours / 24
+
+            # ========= получаю годы
+            # Получите текущую дату
+
+            # Вычислите разницу в годах
+            age_year = current_datetime.year - dob.year
+
+            # Уменьшите год, если день рождения еще не наступил в этом году
+            if (current_datetime.month, current_datetime.day) < (dob.month, dob.day):
+                age_year -= 1
+
+
+
 
             phrase = get_next_phrase(subscriber['subscriber_id'])
             # ========= получаю статус
             # my_status = get_status(subscriber.get('note_id'), day_before_order, today)
 
-            bot.edit_message_text(f"Сегодня: {today_formatted_date}\n"
-                                  f"- Тебе {peremennaya} лет\n"
+            bot.edit_message_text(f"Сейчас: {current_datetime}\n"
+                                  f"- Тебе {age_year} лет\n"
                                   f"- Ты уже прожил:\n"
-                                  f"---{peremennaya} дней\n"
-                                  f"---{peremennaya} часов\n"
-                                  f"---{peremennaya} минут\n"
+                                  f"---{round(age_days, 1)} дней\n"
+                                  f"---{round(age_hours, 1)} часов\n"
+                                  f"---{int(round(age_minutes, 0))} минут\n"
                                   f"- Твоя возрастная категория: '{peremennaya_2}'\n"
                                   , message_id=call.message.message_id, chat_id=call.message.chat.id,
                                   reply_markup=None)

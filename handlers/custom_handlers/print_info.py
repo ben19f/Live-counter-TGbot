@@ -94,15 +94,36 @@ def next_bd(current_timestamp, subscriber_dict):
 
 
 def day_od(current_timestamp, subscriber_dict):
+    # ================ привожу дату рождения из словаря к нужному виду=============================
+    # Разделите день и время
+    date_parts = subscriber_dict['birthday_date'].split('-')
+    time_parts = subscriber_dict['birth_time'].split(':')
+    # Преобразуйте строки в числа
+    year = int(date_parts[0])
+    month = int(date_parts[1])
+    day = int(date_parts[2])
+    hour = int(time_parts[0])
+    minute = int(time_parts[1])
+    # Создайте объект datetime
+    dob = datetime(year, month, day, hour, minute)
+    # Дата рождения с учетом часового пояса
+
+    # ====================================================
+
+
     sss_age = 73
     # Получение текущей даты и времени
     current_datetime = datetime.fromtimestamp(current_timestamp)
+    print(current_datetime)
     # Расчет даты пенсионного возраста
-    retirement_date = current_datetime + timedelta(days=(sss_age * 365))  # Учитываем средний год как 365 дней
+
+    retirement_date = dob + timedelta(days=(sss_age * 365))  # Учитываем средний год как 365 дней
     # Установка времени на 00:00:01
     retirement_date = retirement_date.replace(hour=0, minute=0, second=1)
+    print(retirement_date)
     # Рассчитываем разницу
     time_until_retirement = retirement_date - current_datetime
+    print(time_until_retirement)
     # Извлекаем дни, часы и минуты из разницы
     days_until_retirement = time_until_retirement.days
     hours_until_retirement = time_until_retirement.seconds // 3600

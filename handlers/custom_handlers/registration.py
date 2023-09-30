@@ -36,9 +36,11 @@ def get_date_birthday(c):
                               c.message.chat.id,
                               c.message.message_id)
 
-        bot.send_message(c.message.chat.id, 'во сколько ты родился? (если нажать "пропустить" будет указано время 00:01)',
+        # bot.send_message(c.message.chat.id, 'во сколько ты родился? (если нажать "пропустить" будет указано время 00:01)',
+        #                  reply_markup=default_kb_inline(['пропустить'], ['00:01-time']))
+        bot.send_message(c.message.chat.id,
+                         'скоро тут будет выбор времени, нажми "пропустить"',
                          reply_markup=default_kb_inline(['пропустить'], ['00:01-time']))
-
 
 @bot.callback_query_handler(func=lambda query: query.data.endswith('-time'))
 def get_birthtime(call: CallbackQuery):

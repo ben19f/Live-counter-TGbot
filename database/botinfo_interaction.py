@@ -114,7 +114,7 @@ def count_active_user():
 
 
 def get_next_phrase(subscriber_id):
-    max_fn = 46
+    max_fn = 53
     column_name = 'test'
     last_phrase_id = Subscribers.select().where(Subscribers.subscriber_id == subscriber_id).get().last_phrase_id
     # print(last_phrase_id)

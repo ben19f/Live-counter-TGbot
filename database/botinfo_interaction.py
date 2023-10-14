@@ -41,6 +41,10 @@ def add_subscriber(tg_id, tg_username, registration_date):
 
 
 def update_subscriber_info(subscriber_id, **kwargs):
+    """
+    получает id  и значение с названием столбца который меняем пример:
+    column_name=value
+    """
     record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
     for column_name, column_value in kwargs.items():
         if hasattr(record_to_update, column_name):

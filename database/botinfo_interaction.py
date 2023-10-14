@@ -1,5 +1,5 @@
 from peewee import SqliteDatabase, Model, AnyField, IntegerField
-from config_data.config import DATABASE_LOCATION
+from config_data.config import DATABASE_LOCATION, LOGFILES_LOCATION
 
 db = SqliteDatabase(f'{DATABASE_LOCATION}/botinfo_lc.db')
 
@@ -40,11 +40,14 @@ def add_subscriber(tg_id, tg_username, registration_date):
         Subscribers.create(subscriber_id=tg_id, subscriber_nickname=tg_username, subscribe_date=registration_date)
 
 
-def update_subscriber_info(subscriber_id, birthday_date, timezone):
+def update_subscriber_info(subscriber_id, **kwargs):
     record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
-    record_to_update.birthday_date = birthday_date
-    record_to_update.timezone = timezone
-    record_to_update.birth_time = '00:01'
+    for column_name, column_value in kwargs.items():
+        if hasattr(record_to_update, column_name):
+            setattr(record_to_update, column_name, column_value)
+        else:
+            with open(f'{LOGFILES_LOCATION}/error_logs.txt', 'a') as file:
+                file.write(f"Столбец {column_name} не существует в модели Srs. Обновление пропущено.\n")
     record_to_update.save()
 
 

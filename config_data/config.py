@@ -23,3 +23,4 @@ admin_id = os.getenv("ADMIN_ID")
 report_admin_id = os.getenv("REPORT_ADMIN")
 
 PHOTO_LOCATION = os.getenv("PHOTO_LOCATION")
+LOGFILES_LOCATION = os.getenv("LOGFILES_LOCATION")

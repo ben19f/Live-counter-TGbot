@@ -65,7 +65,8 @@ def user_print(current_timestamp, subscriber_dict):
     # ======================================================
 
 def next_bd(current_timestamp, subscriber_dict):
-    current_datetime = datetime.fromtimestamp(current_timestamp)
+
+
     # Разделите день и время
     date_parts = subscriber_dict['birthday_date'].split('-')
     time_parts = subscriber_dict['birth_time'].split(':')
@@ -78,11 +79,19 @@ def next_bd(current_timestamp, subscriber_dict):
     # Создайте объект datetime
     dob = datetime(year, month, day, hour, minute)
     # Находим ближайший будущий день рождения
+    current_datetime = datetime.fromtimestamp(current_timestamp)
+    print(current_datetime)
     next_birthday = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute)
     if next_birthday < current_datetime:
-        next_birthday = datetime(current_datetime.year + 1, dob.month, dob.day, dob.hour, dob.minute)
-
+        next_birthday = datetime(current_datetime.year + 1, dob.month, dob.day, dob.hour, dob.minute, tzinfo=pytz.timezone(subscriber_dict['timezone']))
+    else:
+        next_birthday = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute, tzinfo=pytz.timezone(subscriber_dict['timezone']))
     # Рассчитываем разницу
+    current_datetime = datetime.fromtimestamp(current_timestamp, tz=pytz.timezone(subscriber_dict['timezone']))
+    print(current_datetime)
+    print(type(current_datetime))
+    print(next_birthday)
+    print(type(next_birthday))
     time_until_birthday = next_birthday - current_datetime
 
     # Извлекаем дни, часы и минуты

@@ -4,7 +4,9 @@ from telebot.types import Message, CallbackQuery
 from keyboards.inline.default_inline import default_kb_inline
 from datetime import datetime, timedelta
 from database.botinfo_interaction import get_next_phrase, get_subscriber_info, add_request_to_tab
+from config_data.config import PHOTO_LOCATION
 import pytz
+
 
 
 
@@ -155,6 +157,8 @@ def print_user_info(call: CallbackQuery):
             # my_status = get_status(subscriber.get('note_id'), day_before_order, today)
             # print(current_datetime)
             # print(formatted_datetime)
+
+
             bot.edit_message_text(f"Сейчас: {formatted_datetime}\n"
                                   
                                   f"Ты уже прожил:\n"
@@ -173,9 +177,13 @@ def print_user_info(call: CallbackQuery):
                                   # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
                                   , message_id=call.message.message_id, chat_id=call.message.chat.id,
                                   reply_markup=None)
-            bot.send_message(call.from_user.id, f'========================\n'
+            with open(f'{PHOTO_LOCATION}/reklama.jpg', 'rb') as photo:
+                bot.send_photo(call.from_user.id, photo, caption=f'========================\n'
                                                 f'{phrase}\n'
                                                 f'========================')
+            # bot.send_message(call.from_user.id, f'========================\n'
+            #                                     f'{phrase}\n'
+            #                                     f'========================')
 
             bot.send_message(call.from_user.id, 'Для продолжения нажми на кнопку или выбери что-то из меню',
                              reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print result']))

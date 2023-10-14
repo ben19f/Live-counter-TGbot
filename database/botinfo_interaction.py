@@ -85,7 +85,7 @@ def update_unsubscribe_date(tg_id, date, error_text):
 def add_request_to_tab(subscriber_id) -> None:
     '''
     Функция для счетчика
-    получает айди солдата и увеличивает количество запросов на 1
+    получает айди абонента и увеличивает количество запросов на 1
     :param soldier_id:
     :return: None
     '''

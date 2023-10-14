@@ -21,3 +21,5 @@ DATABASE_LOCATION = os.getenv("DATABASE_LOCATION")
 admin_id = os.getenv("ADMIN_ID")
 
 report_admin_id = os.getenv("REPORT_ADMIN")
+
+PHOTO_LOCATION = os.getenv("PHOTO_LOCATION")

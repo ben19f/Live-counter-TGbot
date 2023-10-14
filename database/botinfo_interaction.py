@@ -16,6 +16,8 @@ class Subscribers(Model):
     response_day = IntegerField()
     response_date = AnyField()
     counter_reports = AnyField()
+    timezone = AnyField()
+    notification_period = AnyField()
 
     class Meta:
         database = db

@@ -80,7 +80,7 @@ def next_bd(current_timestamp, subscriber_dict):
     dob = datetime(year, month, day, hour, minute)
     # Находим ближайший будущий день рождения
     current_datetime = datetime.fromtimestamp(current_timestamp)
-    print(current_datetime)
+    # print(current_datetime)
     next_birthday = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute)
     if next_birthday < current_datetime:
         next_birthday = datetime(current_datetime.year + 1, dob.month, dob.day, dob.hour, dob.minute, tzinfo=pytz.timezone(subscriber_dict['timezone']))
@@ -88,10 +88,10 @@ def next_bd(current_timestamp, subscriber_dict):
         next_birthday = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute, tzinfo=pytz.timezone(subscriber_dict['timezone']))
     # Рассчитываем разницу
     current_datetime = datetime.fromtimestamp(current_timestamp, tz=pytz.timezone(subscriber_dict['timezone']))
-    print(current_datetime)
-    print(type(current_datetime))
-    print(next_birthday)
-    print(type(next_birthday))
+    # print(current_datetime)
+    # print(type(current_datetime))
+    # print(next_birthday)
+    # print(type(next_birthday))
     time_until_birthday = next_birthday - current_datetime
 
     # Извлекаем дни, часы и минуты
@@ -127,6 +127,7 @@ def day_od(current_timestamp, subscriber_dict):
     sss_age = 73
     # Получение текущей даты и времени
     current_datetime = datetime.fromtimestamp(current_timestamp)
+    # current_datetime = current_datetime.replace(tzinfo=pytz.timezone(subscriber_dict['timezone']))
     # print(current_datetime)
     # Расчет даты пенсионного возраста
 
@@ -151,7 +152,17 @@ def print_user_info(call: CallbackQuery):
     subscriber = get_subscriber_info(call.from_user.id)
     desired_timezone = pytz.timezone(subscriber['timezone'])
     current_datetime = datetime.now(desired_timezone)
-    formatted_datetime = current_datetime.strftime('%Y-%m-%d %H:%M:%S (%z)')
+    print(current_datetime)
+
+
+
+    formatted_datetime = current_datetime.strftime('%Y-%m-%d %H:%M:%S%z')
+    print('=============')
+    print(formatted_datetime)
+    utc_time = datetime.utcfromtimestamp(call.message.date)
+    localized_time = desired_timezone.localize(utc_time)
+
+    print(localized_time)
     if subscriber:
         if subscriber['birthday_date'] and subscriber['birth_time']:
             add_request_to_tab(subscriber['subscriber_id'])

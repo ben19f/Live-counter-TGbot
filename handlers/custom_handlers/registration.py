@@ -36,8 +36,6 @@ def get_date_birthday(c):
                               c.message.chat.id,
                               c.message.message_id)
 
-        # bot.send_message(c.message.chat.id, 'во сколько ты родился? (если нажать "пропустить" будет указано время 00:01)',
-        #                  reply_markup=default_kb_inline(['пропустить'], ['00:01-time']))
         bot.send_message(c.message.chat.id,
                          'выбери свой часовой пояс, (если нажать "пропустить" будет указан +03:00 "Москва")',
                          reply_markup=default_kb_inline(['UTC+2:00 - Калининград', 'UTC+3:00 - Москва', 'UTC+4:00 - Самара',
@@ -48,16 +46,6 @@ def get_date_birthday(c):
                                                          'Asia/Omsk-timezone', 'Asia/Krasnoyarsk-timezone', 'Asia/Irkutsk-timezone', 'Asia/Yakutsk-timezone',
                                                          'Asia/Vladivostok-timezone', 'Asia/Magadan-timezone', 'Asia/Kamchatka-timezone', 'Europe/Moscow-timezone']))
 
-# @bot.callback_query_handler(func=lambda query: query.data.endswith('-time'))
-# def get_birthtime(call: CallbackQuery):
-#     with bot.retrieve_data(call.from_user.id) as data:
-#         data['birth_time'] = call.data[0:-5]
-#         update_subscriber_info(data['subscriber_id'], data['birthday_date'], data['birth_time'])
-#
-#     bot.edit_message_text("Данные записаны!", message_id=call.message.message_id,
-#                           chat_id=call.message.chat.id, reply_markup=None)
-#     bot.send_message(call.from_user.id, 'Теперь можешь нажимать на кнопку',
-#                      reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print result']))
 
 @bot.callback_query_handler(func=lambda query: query.data.endswith('-timezone'))
 def get_timezone(call: CallbackQuery):

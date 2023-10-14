@@ -24,18 +24,6 @@ class Subscribers(Model):
         table_name = 'Subscribers'
 
 
-# class SubscribersInfo(Model):
-#     id = IntegerField()
-#     date_dismissal = AnyField()
-#     period_type = IntegerField()
-#     last_phrase_id = IntegerField()
-#     current_status = AnyField()
-#     response_day = IntegerField()
-#     counter_reports = AnyField()
-#     class Meta:
-#         database = db
-#         table_name = 'Subscribers_info'
-
 class Phrases(Model):
     id = IntegerField()
     test = AnyField()
@@ -46,13 +34,10 @@ class Phrases(Model):
 
 
 def add_subscriber(tg_id, tg_username, registration_date):
-    # Создание и сохранение записи
+    # Создание и сохранение записи при регистрации
     record_exists = Subscribers.select().where(Subscribers.subscriber_id == tg_id).exists()
     if not record_exists:
-        new_entry = Subscribers.create(subscriber_id=tg_id,
-                                       subscriber_nickname=tg_username,
-                                       subscribe_date=registration_date
-                                       )
+        Subscribers.create(subscriber_id=tg_id, subscriber_nickname=tg_username, subscribe_date=registration_date)
 
 
 def update_subscriber_info(subscriber_id, birthday_date, timezone):

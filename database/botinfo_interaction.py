@@ -55,10 +55,11 @@ def add_subscriber(tg_id, tg_username, registration_date):
                                        )
 
 
-def update_subscriber_info(subscriber_id, birthday_date, birth_time):
+def update_subscriber_info(subscriber_id, birthday_date, timezone):
     record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
     record_to_update.birthday_date = birthday_date
-    record_to_update.birth_time = birth_time
+    record_to_update.timezone = timezone
+    record_to_update.birth_time = '00:01'
     record_to_update.save()
 
 

@@ -23,7 +23,9 @@ def user_print(current_timestamp, subscriber_dict):
     """
     может добавим в получение таймзону но пока МСК
     """
-    desired_timezone = pytz.timezone('Europe/Moscow')  # Пример: Часовой пояс Москвы
+
+    desired_timezone = pytz.timezone(subscriber_dict['timezone'])  # Пример: Часовой пояс Москвы
+
     # ================ привожу дату рождения из словаря к нужному виду=============================
     # Разделите день и время
     date_parts = subscriber_dict['birthday_date'].split('-')
@@ -136,10 +138,11 @@ def day_od(current_timestamp, subscriber_dict):
 @bot.callback_query_handler(func=lambda query: query.data == 'print result')
 def print_user_info(call: CallbackQuery):
     emoji_smiley_devil = '😈'
-    desired_timezone = pytz.timezone('Europe/Moscow')
+
+    subscriber = get_subscriber_info(call.from_user.id)
+    desired_timezone = pytz.timezone(subscriber['timezone'])
     current_datetime = datetime.now(desired_timezone)
     formatted_datetime = current_datetime.strftime('%Y-%m-%d %H:%M:%S (%z)')
-    subscriber = get_subscriber_info(call.from_user.id)
     if subscriber:
         if subscriber['birthday_date'] and subscriber['birth_time']:
             add_request_to_tab(subscriber['subscriber_id'])

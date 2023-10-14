@@ -153,7 +153,9 @@ def get_subscriber_info(subscriber_id):
             'last_phrase_id': query.get().last_phrase_id,
             'response_day': query.get().response_day,
             'response_date': query.get().response_date,
-            'counter_reports': query.get().counter_reports
+            'counter_reports': query.get().counter_reports,
+            'timezone': query.get().timezone,
+            'notification_period': query.get().notification_period
         }
         # print(sinfo)
         return sinfo

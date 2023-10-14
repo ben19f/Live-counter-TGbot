@@ -44,9 +44,9 @@ def get_date_birthday(c):
                                                          'UTC+5:00 - Екатеринбург', 'UTC+6:00 - Омск', 'UTC+7:00 - Красноярск',
                                                          'UTC+8:00 - Иркутск', 'UTC+9:00 - Якутия', 'UTC+10:00 - Владивосток',
                                                          'UTC+11:00 - Магадан', 'UTC+12:00 - Камчатка', 'пропустить'],
-                                                        ['+02:00-timezone', '+03:00-timezone', '+04:00-timezone','+05:00-timezone',
-                                                         '+06:00-timezone', '+07:00-timezone', '+08:00-timezone', '+09:00-timezone',
-                                                         '+10:00-timezone', '+11:00-timezone', '+12:00-timezone', '+03:00-timezone']))
+                                                        ['Europe/Kaliningrad-timezone', 'Europe/Moscow-timezone', 'Europe/Samara-timezone','Asia/Yekaterinburg-timezone',
+                                                         'Asia/Omsk-timezone', 'Asia/Krasnoyarsk-timezone', 'Asia/Irkutsk-timezone', 'Asia/Yakutsk-timezone',
+                                                         'Asia/Vladivostok-timezone', 'Asia/Magadan-timezone', 'Asia/Kamchatka-timezone', 'Europe/Moscow-timezone']))
 
 # @bot.callback_query_handler(func=lambda query: query.data.endswith('-time'))
 # def get_birthtime(call: CallbackQuery):

@@ -1,11 +1,11 @@
 from telebot.handler_backends import State, StatesGroup
 
 
-class Soldier(StatesGroup):
-    soldier_id = State()
-    soldier_nickname = State()
-    period_type = State()
-    date_dismissal = State()
+class Subscriber(StatesGroup):
+    user_id = State()
+    user_nickname = State()
+    birthday_date = State()
+    birth_time = State()
     subscribe_date = State()
     unsubscribe_date = State()
     report_problem = State()

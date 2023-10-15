@@ -57,22 +57,15 @@ def update_subscriber_info(subscriber_id, **kwargs):
 
 def update_unsubscribe_date(tg_id, date, error_text):
     record_to_update = Subscribers.get(Subscribers.subscriber_id == tg_id)
-
     if 'bot was blocked by the user' in str(error_text):
-        record_to_update.unsubscribe_date = date
+        update_subscriber_info(tg_id, unsubscribe_date=date)
     else:
         old_data = record_to_update.unsubscribe_date
         if old_data is None:
-            record_to_update.unsubscribe_date = 0
+            update_subscriber_info(tg_id, unsubscribe_date=1)
         else:
-            record_to_update.unsubscribe_date = int(old_data) + 1
-    record_to_update.save()
-    # old_data = record_to_update.unsubscribe_date
-    # if old_data is None:
-    #     record_to_update.unsubscribe_date = 0
-    # else:
-    #     record_to_update.unsubscribe_date = int(old_data) + 1
-    # record_to_update.save()
+            update_subscriber_info(tg_id, unsubscribe_date=int(old_data) + 1)
+
 
 
 def add_request_to_tab(subscriber_id) -> None:
@@ -82,25 +75,23 @@ def add_request_to_tab(subscriber_id) -> None:
     :param soldier_id:
     :return: None
     '''
-    record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
-    current_value = record_to_update.response_day
+    # record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
+    current_value = Subscribers.get(Subscribers.subscriber_id == subscriber_id).response_day
     if current_value is None:
         current_value = 0
     new_value = current_value + 1
-    record_to_update.response_day = new_value
-    record_to_update.save()
+    update_subscriber_info(subscriber_id, response_day=new_value)
 
 
-def add_report_to_tab(subscriber_id, current_date):
-    '''
-    фенкция получает id того кто хочет сообщить об ошибке
-    и текущую дату и заносит дату последнего отчета в таблицу
-    :param soldier_id:
-    :return:
-    '''
-    record_to_update = Subscribers.get(Subscribers.id == subscriber_id)
-    record_to_update.counter_reports = current_date
-    record_to_update.save()
+# def add_report_to_tab(subscriber_id, current_date):
+#     '''
+#     фенкция получает id того кто хочет сообщить об ошибке
+#     и текущую дату и заносит дату последнего отчета в таблицу
+#     :param soldier_id:
+#     :return:
+#     '''
+#     update_subscriber_info(subscriber_id, counter_reports=current_date)
+
 
 
 def count_active_user():
@@ -149,7 +140,6 @@ def get_subscriber_info(subscriber_id):
             'timezone': query.get().timezone,
             'notification_period': query.get().notification_period
         }
-        # print(sinfo)
         return sinfo
     else:
         return None

@@ -35,5 +35,3 @@ def send_message(message: Message):
             # Обработка ошибки, если отправка сообщения не удалась
             # print(f'{e} --------- {type(e)}')
             update_unsubscribe_date(uid, datetime.now().date(), str(e))
-
-

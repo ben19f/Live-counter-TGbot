@@ -2,7 +2,7 @@ from loader import bot
 from telebot.types import Message, CallbackQuery
 from states.user_state import Subscriber
 from config_data.config import report_admin_id
-from database.botinfo_interaction import add_report_to_tab, get_subscriber_info
+from database.botinfo_interaction import get_subscriber_info, update_subscriber_info
 from datetime import datetime
 
 
@@ -33,8 +33,7 @@ def send_message_to_admin(message: Message):
         bot.send_message(message.from_user.id,  f"Длина сообщения {lentext} символов\n"
                                                 f"сделайте его короче и попробуйте снова")
     else:
-        with bot.retrieve_data(message.from_user.id) as data:
-            add_report_to_tab(data['user_id'], datetime.now().date())
+        update_subscriber_info(message.from_user.id, counter_reports=datetime.now().date())
         bot.set_state(message.from_user.id, Subscriber.user_id, message.chat.id)
         bot.send_message(report_admin_id, f'{message.from_user.id} написал:\n'
                                           f'{message.text}')

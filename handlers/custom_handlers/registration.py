@@ -51,7 +51,7 @@ def get_date_birthday(c):
 def get_timezone(call: CallbackQuery):
     with bot.retrieve_data(call.from_user.id) as data:
         data['timezone'] = call.data[0:-9]
-        update_subscriber_info(data['subscriber_id'], birthday_date=data['birthday_date'], timezone=data['timezone'])
+        update_subscriber_info(data['subscriber_id'], birthday_date=data['birthday_date'], timezone=data['timezone'] , birth_time='00:01')
 
     bot.edit_message_text("Данные записаны!", message_id=call.message.message_id,
                           chat_id=call.message.chat.id, reply_markup=None)

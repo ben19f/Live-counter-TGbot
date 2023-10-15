@@ -11,7 +11,6 @@ import pytz
 
 
 
-# @bot.message_handler(commands=["subscribers"], func=lambda message: message.from_user.id == int(admin_id))
 @bot.message_handler(commands=["back_button"])
 def make_button(message: Message):
     bot.send_message(message.from_user.id, 'Для продолжения нажми на кнопку или выбери что-то из меню',
@@ -19,13 +18,13 @@ def make_button(message: Message):
 
 
 
-def user_print(current_timestamp, subscriber_dict):
+def get_age(current_timestamp, subscriber_dict):
     """
     может добавим в получение таймзону но пока МСК
     """
 
     desired_timezone = pytz.timezone(subscriber_dict['timezone'])  # Пример: Часовой пояс Москвы
-
+    print(desired_timezone)
     # ================ привожу дату рождения из словаря к нужному виду=============================
     # Разделите день и время
     date_parts = subscriber_dict['birthday_date'].split('-')
@@ -37,9 +36,11 @@ def user_print(current_timestamp, subscriber_dict):
     hour = int(time_parts[0])
     minute = int(time_parts[1])
     # Создайте объект datetime
-    dob = datetime(year, month, day, hour, minute)
+    dob = datetime(year, month, day, hour, minute, tzinfo=desired_timezone)
+    print('--------')
+    print(dob)
     # Дата рождения с учетом часового пояса
-    dob = dob.replace(tzinfo=desired_timezone)
+    # dob = dob.replace(tzinfo=desired_timezone)
     # ====================================================
     # ==========================отформатировал др  теперь считаю возраст============================
     # Преобразуйте timestamp в объект datetime с учетом часового пояса
@@ -148,27 +149,27 @@ def day_od(current_timestamp, subscriber_dict):
 @bot.callback_query_handler(func=lambda query: query.data == 'print result')
 def print_user_info(call: CallbackQuery):
     emoji_smiley_devil = '😈'
-
     subscriber = get_subscriber_info(call.from_user.id)
     desired_timezone = pytz.timezone(subscriber['timezone'])
     current_datetime = datetime.now(desired_timezone)
+
+
+    # ============================ зачем эти
     print(current_datetime)
-
-
-
     formatted_datetime = current_datetime.strftime('%Y-%m-%d %H:%M:%S%z')
     print('=============')
     print(formatted_datetime)
     utc_time = datetime.utcfromtimestamp(call.message.date)
     localized_time = desired_timezone.localize(utc_time)
-
     print(localized_time)
+    # ===========================
+
     if subscriber:
         if subscriber['birthday_date'] and subscriber['birth_time']:
             add_request_to_tab(subscriber['subscriber_id'])
 
             # получаю текущие данные
-            age_year, age_days, age_hours, age_minutes = user_print(call.message.date, subscriber)
+            age_year, age_days, age_hours, age_minutes = get_age(call.message.date, subscriber)
             # получаю фразу
             phrase = get_next_phrase(subscriber['subscriber_id'])
             # ===================== ближайший др
@@ -176,10 +177,7 @@ def print_user_info(call: CallbackQuery):
 
             # до смерти осталось
             dead_day, dead_hour, dead_min = day_od(call.message.date, subscriber)
-            # ========= получаю статус
-            # my_status = get_status(subscriber.get('note_id'), day_before_order, today)
-            # print(current_datetime)
-            # print(formatted_datetime)
+            # ========= получаю статус (пожилой подросток и тд....)
 
 
             bot.edit_message_text(f"Сейчас: {formatted_datetime}\n"
@@ -211,6 +209,6 @@ def print_user_info(call: CallbackQuery):
             bot.send_message(call.from_user.id, 'Для продолжения нажми на кнопку или выбери что-то из меню',
                              reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print result']))
         else:
-            bot.send_message(call.from_user.id, 'анкета не заполнена некорректно перезапустите бота')
+            bot.send_message(call.from_user.id, 'анкета заполнена некорректно перезапустите бота')
     else: #нужно ли это условие?
         bot.send_message(call.from_user.id, 'Вы не запустили бота')

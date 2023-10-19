@@ -121,6 +121,7 @@ def next_bd(current_datetime, subscriber_dict):
 def day_od(current_timestamp, subscriber_dict):
     # ================ привожу дату рождения из словаря к нужному виду=============================
     # Разделите день и время
+    print('считаю дату смерти')
     date_parts = subscriber_dict['birthday_date'].split('-')
     time_parts = subscriber_dict['birth_time'].split(':')
     # Преобразуйте строки в числа
@@ -187,7 +188,7 @@ def print_user_info(call: CallbackQuery):
             dub, hub, mub = next_bd(current_datetime, subscriber)
 
             # до смерти осталось
-            dead_day, dead_hour, dead_min = day_od(call.message.date, subscriber)
+            dead_day, dead_hour, dead_min = day_od(current_datetime, subscriber)
             # ========= получаю статус (пожилой подросток и тд....)
 
 

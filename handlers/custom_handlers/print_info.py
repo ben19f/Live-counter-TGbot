@@ -20,7 +20,7 @@ def make_button(message: Message):
 
 def get_age(current_datetime, subscriber_dict):
     """
-    может добавим в получение таймзону но пока МСК
+    возраст с учетом таймзоны
     """
     print(f'функция получила текущее время  {current_datetime}')
     # ================ привожу дату рождения из словаря к нужному виду=============================
@@ -44,13 +44,6 @@ def get_age(current_datetime, subscriber_dict):
     dob = pytz.timezone(subscriber_dict['timezone']).localize(datetime(year, month, day, hour, minute))
     print(f'день рождения с учетом таймзоны {dob}')
 
-
-    # dob = dob.replace(tzinfo=pytz.timezone(subscriber_dict['timezone']))
-
-    # ====================================================
-    # ==========================отформатировал др  теперь считаю возраст============================
-    # Преобразуйте timestamp в объект datetime с учетом часового пояса
-    # current_datetime = current_datetime.strftime('%Y-%m-%d %H:%M:%S')
     # Рассчитайте возраст
     age = current_datetime - dob
     print(f'расчитали возраст точный  {age}')
@@ -72,9 +65,10 @@ def get_age(current_datetime, subscriber_dict):
     # ====================================================
     # ======================================================
 
-def next_bd(current_timestamp, subscriber_dict):
+def next_bd(current_datetime, subscriber_dict):
 
     print('начинаю считать следующий др')
+    print(f'функция "next bd" получила текущее время  {current_datetime}')
     # Разделите день и время
     date_parts = subscriber_dict['birthday_date'].split('-')
     time_parts = subscriber_dict['birth_time'].split(':')
@@ -88,16 +82,24 @@ def next_bd(current_timestamp, subscriber_dict):
     dob = datetime(year, month, day, hour, minute)
 
     # Находим ближайший будущий день рождения
-    current_datetime = datetime.fromtimestamp(current_timestamp)
+
     # print(current_datetime)
-    next_birthday = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute)
-    if next_birthday < current_datetime:
-        next_birthday = datetime(current_datetime.year + 1, dob.month, dob.day, dob.hour, dob.minute, tzinfo=pytz.timezone(subscriber_dict['timezone']))
+    birthday_current_year = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute)
+    current_datetime_format = datetime(current_datetime.year, current_datetime.month, current_datetime.day, current_datetime.hour, current_datetime.minute)
+    # birthday_current_year = pytz.timezone(subscriber_dict['timezone']).localize(datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute))
+    print(f'день рождения в текущем году  {birthday_current_year}')
+    if birthday_current_year < current_datetime_format:
+        # next_birthday = datetime(current_datetime.year + 1, dob.month, dob.day, dob.hour, dob.minute)
+        next_birthday = pytz.timezone(subscriber_dict['timezone']).localize(
+            datetime(current_datetime_format.year + 1, dob.month, dob.day, dob.hour, dob.minute))
     else:
-        next_birthday = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute, tzinfo=pytz.timezone(subscriber_dict['timezone']))
+        # next_birthday = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute)
+        next_birthday = pytz.timezone(subscriber_dict['timezone']).localize(
+            datetime(current_datetime_format.year, dob.month, dob.day, dob.hour, dob.minute))
+    # next_birthday = pytz.timezone(subscriber_dict['timezone']).localize(datetime(year, month, day, hour, minute))
     print(f'Ближайший ДР  {next_birthday}')
     # Рассчитываем разницу
-    current_datetime = datetime.fromtimestamp(current_timestamp, tz=pytz.timezone(subscriber_dict['timezone']))
+    # current_datetime = datetime.fromtimestamp(current_datetime, tz=pytz.timezone(subscriber_dict['timezone']))
     # print(current_datetime)
     # print(type(current_datetime))
     # print(next_birthday)
@@ -182,7 +184,7 @@ def print_user_info(call: CallbackQuery):
             # получаю фразу
             phrase = get_next_phrase(subscriber['subscriber_id'])
             # ===================== ближайший др
-            dub, hub, mub = next_bd(call.message.date, subscriber)
+            dub, hub, mub = next_bd(current_datetime, subscriber)
 
             # до смерти осталось
             dead_day, dead_hour, dead_min = day_od(call.message.date, subscriber)

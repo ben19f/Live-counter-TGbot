@@ -120,15 +120,16 @@ def day_od(current_datetime, subscriber_dict):
 def print_user_info(call: CallbackQuery):
     emoji_smiley_devil = '😈'
     subscriber = get_subscriber_info(call.from_user.id)
-    desired_timezone = pytz.timezone(subscriber['timezone'])
-    current_datetime = datetime.now(desired_timezone)
-    # ============================ зачем эти
-    # Форматируем смещение часового пояса в требуемый формат
-    offset = current_datetime.strftime('%z')
-    offset_formatted = f"{offset[:3]}:{offset[3:]}"
-    formatted_datetime = current_datetime.strftime('%Y-%m-%d %H:%M:%S (UTC %z)').replace(offset, offset_formatted)
+
 
     if subscriber:
+        # =====начинаю запучкать переменные если юзер существует
+        desired_timezone = pytz.timezone(subscriber['timezone'])
+        current_datetime = datetime.now(desired_timezone)
+        # Форматируем смещение часового пояса в требуемый формат
+        offset = current_datetime.strftime('%z')
+        offset_formatted = f"{offset[:3]}:{offset[3:]}"
+        formatted_datetime = current_datetime.strftime('%Y-%m-%d %H:%M:%S (UTC %z)').replace(offset, offset_formatted)
         if subscriber['birthday_date'] and subscriber['birth_time']:
             add_request_to_tab(subscriber['subscriber_id'])
             # получаю текущие данные
@@ -152,7 +153,7 @@ def print_user_info(call: CallbackQuery):
                                   f"{dub} дней, {hub} часов, {mub} минут\n\n"
                                   f"Ожидаемая продолжительность жизни в России 73 года\n"
                                   f"(источник: http://kremlin.ru/events/president/news/72084\)\n\n"
-                                  f"Тебе осталось (до 73х лет): {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil}"
+                                  f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до 73х лет)"
 
                                   # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
                                   , message_id=call.message.message_id, chat_id=call.message.chat.id,

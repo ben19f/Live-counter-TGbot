@@ -6,6 +6,7 @@ class Subscriber(StatesGroup):
     user_nickname = State()
     birthday_date = State()
     birth_time = State()
+    timezone = State()
     subscribe_date = State()
     unsubscribe_date = State()
     report_problem = State()

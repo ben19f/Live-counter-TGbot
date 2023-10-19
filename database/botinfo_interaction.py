@@ -1,5 +1,5 @@
 from peewee import SqliteDatabase, Model, AnyField, IntegerField
-from config_data.config import DATABASE_LOCATION
+from config_data.config import DATABASE_LOCATION, LOGFILES_LOCATION
 
 db = SqliteDatabase(f'{DATABASE_LOCATION}/botinfo_lc.db')
 
@@ -16,23 +16,13 @@ class Subscribers(Model):
     response_day = IntegerField()
     response_date = AnyField()
     counter_reports = AnyField()
+    timezone = AnyField()
+    notification_period = AnyField()
 
     class Meta:
         database = db
         table_name = 'Subscribers'
 
-
-# class SubscribersInfo(Model):
-#     id = IntegerField()
-#     date_dismissal = AnyField()
-#     period_type = IntegerField()
-#     last_phrase_id = IntegerField()
-#     current_status = AnyField()
-#     response_day = IntegerField()
-#     counter_reports = AnyField()
-#     class Meta:
-#         database = db
-#         table_name = 'Subscribers_info'
 
 class Phrases(Model):
     id = IntegerField()
@@ -44,68 +34,64 @@ class Phrases(Model):
 
 
 def add_subscriber(tg_id, tg_username, registration_date):
-    # Создание и сохранение записи
+    # Создание и сохранение записи при регистрации
     record_exists = Subscribers.select().where(Subscribers.subscriber_id == tg_id).exists()
     if not record_exists:
-        new_entry = Subscribers.create(subscriber_id=tg_id,
-                                       subscriber_nickname=tg_username,
-                                       subscribe_date=registration_date
-                                       )
+        Subscribers.create(subscriber_id=tg_id, subscriber_nickname=tg_username, subscribe_date=registration_date)
 
 
-def update_subscriber_info(subscriber_id, birthday_date, birth_time):
+def update_subscriber_info(subscriber_id, **kwargs):
+    """
+    получает id  и значение с названием столбца который меняем пример:
+    column_name=value
+    """
     record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
-    record_to_update.birthday_date = birthday_date
-    record_to_update.birth_time = birth_time
+    for column_name, column_value in kwargs.items():
+        if hasattr(record_to_update, column_name):
+            setattr(record_to_update, column_name, column_value)
+        else:
+            with open(f'{LOGFILES_LOCATION}/error_logs.txt', 'a') as file:
+                file.write(f"Столбец {column_name} не существует в модели Srs. Обновление пропущено.\n")
     record_to_update.save()
 
 
 def update_unsubscribe_date(tg_id, date, error_text):
     record_to_update = Subscribers.get(Subscribers.subscriber_id == tg_id)
-
     if 'bot was blocked by the user' in str(error_text):
-        record_to_update.unsubscribe_date = date
+        update_subscriber_info(tg_id, unsubscribe_date=date)
     else:
         old_data = record_to_update.unsubscribe_date
         if old_data is None:
-            record_to_update.unsubscribe_date = 0
+            update_subscriber_info(tg_id, unsubscribe_date=1)
         else:
-            record_to_update.unsubscribe_date = int(old_data) + 1
-    record_to_update.save()
-    # old_data = record_to_update.unsubscribe_date
-    # if old_data is None:
-    #     record_to_update.unsubscribe_date = 0
-    # else:
-    #     record_to_update.unsubscribe_date = int(old_data) + 1
-    # record_to_update.save()
+            update_subscriber_info(tg_id, unsubscribe_date=int(old_data) + 1)
+
 
 
 def add_request_to_tab(subscriber_id) -> None:
     '''
     Функция для счетчика
-    получает айди солдата и увеличивает количество запросов на 1
+    получает айди абонента и увеличивает количество запросов на 1
     :param soldier_id:
     :return: None
     '''
-    record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
-    current_value = record_to_update.response_day
+    # record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
+    current_value = Subscribers.get(Subscribers.subscriber_id == subscriber_id).response_day
     if current_value is None:
         current_value = 0
     new_value = current_value + 1
-    record_to_update.response_day = new_value
-    record_to_update.save()
+    update_subscriber_info(subscriber_id, response_day=new_value)
 
 
-def add_report_to_tab(subscriber_id, current_date):
-    '''
-    фенкция получает id того кто хочет сообщить об ошибке
-    и текущую дату и заносит дату последнего отчета в таблицу
-    :param soldier_id:
-    :return:
-    '''
-    record_to_update = Subscribers.get(Subscribers.id == subscriber_id)
-    record_to_update.counter_reports = current_date
-    record_to_update.save()
+# def add_report_to_tab(subscriber_id, current_date):
+#     '''
+#     фенкция получает id того кто хочет сообщить об ошибке
+#     и текущую дату и заносит дату последнего отчета в таблицу
+#     :param soldier_id:
+#     :return:
+#     '''
+#     update_subscriber_info(subscriber_id, counter_reports=current_date)
+
 
 
 def count_active_user():
@@ -150,9 +136,10 @@ def get_subscriber_info(subscriber_id):
             'last_phrase_id': query.get().last_phrase_id,
             'response_day': query.get().response_day,
             'response_date': query.get().response_date,
-            'counter_reports': query.get().counter_reports
+            'counter_reports': query.get().counter_reports,
+            'timezone': query.get().timezone,
+            'notification_period': query.get().notification_period
         }
-        # print(sinfo)
         return sinfo
     else:
         return None

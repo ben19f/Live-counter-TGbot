@@ -18,7 +18,6 @@ def get_age(current_datetime, subscriber_dict):
     """
     возраст с учетом таймзоны
     """
-    print(f'функция получила текущее время  {current_datetime}')
     # ================ привожу дату рождения из словаря к нужному виду=============================
     # Разделите день и время
     date_parts = subscriber_dict['birthday_date'].split('-')
@@ -31,18 +30,11 @@ def get_age(current_datetime, subscriber_dict):
     minute = int(time_parts[1])
     # Создайте объект datetime
     dob = datetime(year, month, day, hour, minute)
-    print(f'день рождения из бд {dob}')
-
-    print(f'выбранная таймзона формат1  {subscriber_dict["timezone"]}')
-    print(f'выбранная таймзона формат2 {pytz.timezone(subscriber_dict["timezone"])}')
 
     # Дата рождения с учетом часового пояса
     dob = pytz.timezone(subscriber_dict['timezone']).localize(datetime(year, month, day, hour, minute))
-    print(f'день рождения с учетом таймзоны {dob}')
-
     # Рассчитайте возраст
     age = current_datetime - dob
-    print(f'расчитали возраст точный  {age}')
     # ====================================================
     # Округлите возраст до минут
     age_minutes = age.total_seconds() // 60
@@ -60,8 +52,6 @@ def get_age(current_datetime, subscriber_dict):
 
 def next_bd(current_datetime, subscriber_dict):
 
-    print('начинаю считать следующий др')
-    print(f'функция "next bd" получила текущее время  {current_datetime}')
     # Разделите день и время
     date_parts = subscriber_dict['birthday_date'].split('-')
     time_parts = subscriber_dict['birth_time'].split(':')
@@ -77,14 +67,12 @@ def next_bd(current_datetime, subscriber_dict):
     # Находим ближайший будущий день рождения
     birthday_current_year = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute)
     current_datetime_format = datetime(current_datetime.year, current_datetime.month, current_datetime.day, current_datetime.hour, current_datetime.minute)
-    print(f'день рождения в текущем году  {birthday_current_year}')
     if birthday_current_year < current_datetime_format:
         next_birthday = pytz.timezone(subscriber_dict['timezone']).localize(
             datetime(current_datetime_format.year + 1, dob.month, dob.day, dob.hour, dob.minute))
     else:
         next_birthday = pytz.timezone(subscriber_dict['timezone']).localize(
             datetime(current_datetime_format.year, dob.month, dob.day, dob.hour, dob.minute))
-    print(f'Ближайший ДР  {next_birthday}')
     # Рассчитываем разницу
 
     time_until_birthday = next_birthday - current_datetime
@@ -100,7 +88,6 @@ def next_bd(current_datetime, subscriber_dict):
 def day_od(current_datetime, subscriber_dict):
     # ================ привожу дату рождения из словаря к нужному виду=============================
     # Разделите день и время
-    print('считаю дату смерти')
     date_parts = subscriber_dict['birthday_date'].split('-')
     time_parts = subscriber_dict['birth_time'].split(':')
     # Преобразуйте строки в числа
@@ -121,30 +108,21 @@ def day_od(current_datetime, subscriber_dict):
     retirement_date = pytz.timezone(subscriber_dict['timezone']).localize(datetime(retirement_date.year, retirement_date.month, retirement_date.day,
                                        retirement_date.hour, retirement_date.minute))
     # Рассчитываем разницу
-    print(f'текущее время перед дод  {current_datetime}')
-    print(f'максимальный возраст в дате  {retirement_date}')
     time_until_retirement = retirement_date - current_datetime
-    print(time_until_retirement)
     # Извлекаем дни, часы и минуты из разницы
     days_until_retirement = time_until_retirement.days
-    print(days_until_retirement)
     hours_until_retirement = time_until_retirement.seconds // 3600
-    print(hours_until_retirement)
     minutes_until_retirement = (time_until_retirement.seconds % 3600) // 60
-    print(minutes_until_retirement)
     return days_until_retirement, hours_until_retirement, minutes_until_retirement
 
 
 @bot.callback_query_handler(func=lambda query: query.data == 'print result')
 def print_user_info(call: CallbackQuery):
-    print('======================================Начало запроса============================')
     emoji_smiley_devil = '😈'
     subscriber = get_subscriber_info(call.from_user.id)
     desired_timezone = pytz.timezone(subscriber['timezone'])
-    print(f'таймзона выбранная юзером {desired_timezone}')
     current_datetime = datetime.now(desired_timezone)
     # ============================ зачем эти
-    print(f'текущее время с учетом таймзоны {current_datetime}')
     # Форматируем смещение часового пояса в требуемый формат
     offset = current_datetime.strftime('%z')
     offset_formatted = f"{offset[:3]}:{offset[3:]}"

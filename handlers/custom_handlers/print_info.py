@@ -118,7 +118,7 @@ def next_bd(current_datetime, subscriber_dict):
     return days_until_birthday, hours_until_birthday, minutes_until_birthday
 
 
-def day_od(current_timestamp, subscriber_dict):
+def day_od(current_datetime, subscriber_dict):
     # ================ привожу дату рождения из словаря к нужному виду=============================
     # Разделите день и время
     print('считаю дату смерти')
@@ -139,7 +139,7 @@ def day_od(current_timestamp, subscriber_dict):
 
     sss_age = 73
     # Получение текущей даты и времени
-    current_datetime = datetime.fromtimestamp(current_timestamp)
+    # current_datetime = datetime.fromtimestamp(current_timestamp)
     # current_datetime = current_datetime.replace(tzinfo=pytz.timezone(subscriber_dict['timezone']))
     # print(current_datetime)
     # Расчет даты пенсионного возраста
@@ -147,14 +147,24 @@ def day_od(current_timestamp, subscriber_dict):
     retirement_date = dob + timedelta(days=(sss_age * 365))  # Учитываем средний год как 365 дней
     # Установка времени на 00:00:01
     retirement_date = retirement_date.replace(hour=0, minute=0, second=1)
+    retirement_date = pytz.timezone(subscriber_dict['timezone']).localize(datetime(retirement_date.year, retirement_date.month, retirement_date.day,
+                                       retirement_date.hour, retirement_date.minute))
     # print(retirement_date)
     # Рассчитываем разницу
+    print(f'текущее время перед дод  {current_datetime}')
+    # current_datetime_format = datetime(current_datetime.year, current_datetime.month, current_datetime.day,
+    #                                    current_datetime.hour, current_datetime.minute)
+    print(f'максимальный возраст в дате  {retirement_date}')
     time_until_retirement = retirement_date - current_datetime
+    print(time_until_retirement)
     # print(time_until_retirement)
     # Извлекаем дни, часы и минуты из разницы
     days_until_retirement = time_until_retirement.days
+    print(days_until_retirement)
     hours_until_retirement = time_until_retirement.seconds // 3600
+    print(hours_until_retirement)
     minutes_until_retirement = (time_until_retirement.seconds % 3600) // 60
+    print(minutes_until_retirement)
     return days_until_retirement, hours_until_retirement, minutes_until_retirement
 
 
@@ -203,7 +213,7 @@ def print_user_info(call: CallbackQuery):
                                   f"{dub} дней, {hub} часов, {mub} минут\n\n"
                                   f"Ожидаемая продолжительность жизни в России 73 года\n"
                                   f"(источник: http://kremlin.ru/events/president/news/72084\)\n\n"
-                                  f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil}"
+                                  f"Тебе осталось (до 73х лет): {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil}"
 
 
 

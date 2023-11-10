@@ -7,7 +7,19 @@ from database.botinfo_interaction import add_subscriber, update_subscriber_info
 
 
 @bot.callback_query_handler(func=lambda query: query.data == 'birthday_date')
-def get_user_data(call: CallbackQuery):
+def registration(call: CallbackQuery):
+    """
+    Обработчкик нажатой кнопки 'birthday_date'
+    выполняет регистрацию юзера в БД
+
+    получает от юзера исходные данные:
+    - user_id
+    - tg_id
+    - текущее время
+
+    заносит их в таблицу
+    """
+    # Добавить получение имени, телефона и других открытых данных
     bot.set_state(call.from_user.id, Subscriber.birthday_date)
     with bot.retrieve_data(call.from_user.id) as data:
         data['subscriber_id'] = call.from_user.id

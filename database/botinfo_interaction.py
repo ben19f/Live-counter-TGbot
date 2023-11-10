@@ -1,13 +1,21 @@
 from peewee import SqliteDatabase, Model, AnyField, IntegerField
 from config_data.config import DATABASE_LOCATION, LOGFILES_LOCATION
-
+from datetime import datetime
 db = SqliteDatabase(f'{DATABASE_LOCATION}/botinfo_lc.db')
 
 
 class Subscribers(Model):
-    id = IntegerField()
-    subscriber_id = IntegerField()
-    subscriber_nickname = AnyField()
+    tg_id = IntegerField()
+    is_bot = AnyField()
+    first_name = AnyField()
+    last_name = AnyField()
+    username = AnyField()
+    language_code = AnyField()
+    can_join_groups = AnyField()
+    can_read_all_group_messages = AnyField()
+    supports_inline_queries = AnyField()
+    is_premium = AnyField()
+    added_to_attachment_menu = AnyField()
     subscribe_date = AnyField()
     unsubscribe_date = AnyField()
     birthday_date = AnyField()
@@ -16,6 +24,8 @@ class Subscribers(Model):
     response_day = IntegerField()
     response_date = AnyField()
     counter_reports = AnyField()
+    counter_response = AnyField()
+    response_week = AnyField()
     timezone = AnyField()
     notification_period = AnyField()
 
@@ -33,11 +43,18 @@ class Phrases(Model):
         table_name = 'Phrases'
 
 
-def add_subscriber(tg_id, tg_username, registration_date):
-    # Создание и сохранение записи при регистрации
-    record_exists = Subscribers.select().where(Subscribers.subscriber_id == tg_id).exists()
+def add_subscriber(data_dict: dict) -> None:
+    """
+    Добавляет строку в базу данных на основе полученного словаря.
+    :param data_dict: Словарь доступных данных пользователя ТГ (...from_user.to_dict()) для занесения в БД в формате {'column1_name': value1, 'column2_name': value2}.
+    """
+    data_dict['tg_id'] = data_dict.pop('id')
+    data_dict['subscribe_date'] = int(datetime.timestamp(datetime.now()))
+    record_exists = Subscribers.select().where(Subscribers.tg_id == data_dict.get('tg_id')).exists()
     if not record_exists:
-        Subscribers.create(subscriber_id=tg_id, subscriber_nickname=tg_username, subscribe_date=registration_date)
+        Subscribers.create(**data_dict)
+    #добавить декоратор: если была ошибка в этой функции написать в логфайл!!!
+
 
 
 def update_subscriber_info(subscriber_id, **kwargs):
@@ -143,3 +160,8 @@ def get_subscriber_info(subscriber_id):
         return sinfo
     else:
         return None
+
+
+
+
+# Subscribers.create(subscriber_id=tg_id, subscriber_nickname=tg_username, subscribe_date=registration_date)

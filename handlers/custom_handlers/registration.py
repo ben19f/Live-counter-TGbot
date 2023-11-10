@@ -19,14 +19,10 @@ def registration(call: CallbackQuery):
 
     заносит их в таблицу
     """
-    # Добавить получение имени, телефона и других открытых данных
-    bot.set_state(call.from_user.id, Subscriber.birthday_date)
-    with bot.retrieve_data(call.from_user.id) as data:
-        data['subscriber_id'] = call.from_user.id
-        data['subscriber_nickname'] = call.from_user.username
-        data['subscribe_date'] = call.message.date
 
-        add_subscriber(data['subscriber_id'], data['subscriber_nickname'], data['subscribe_date'])
+    # Добавить получение имени, телефона и других открытых данных
+    bot.set_state(call.from_user.id, Subscriber.birthday_date) #Зачем теперь менять состояние
+    add_subscriber(call.from_user.to_dict())
     calendar, step = DetailedTelegramCalendar(calendar_id=1).build()
     bot.edit_message_text(f'Выбери в календаре дату рождения\n'
                           f'Select {LSTEP[step]}', message_id=call.message.message_id, chat_id=call.message.chat.id,

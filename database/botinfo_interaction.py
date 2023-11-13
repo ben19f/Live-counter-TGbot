@@ -57,12 +57,12 @@ def add_subscriber(data_dict: dict) -> None:
 
 
 
-def update_subscriber_info(subscriber_id, **kwargs):
+def update_subscriber_info(tg_id, **kwargs):
     """
-    получает id  и значение с названием столбца который меняем пример:
+    получает tg_id  и значение с названием столбца который меняем пример:
     column_name=value
     """
-    record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
+    record_to_update = Subscribers.get(Subscribers.tg_id == tg_id)
     for column_name, column_value in kwargs.items():
         if hasattr(record_to_update, column_name):
             setattr(record_to_update, column_name, column_value)
@@ -72,16 +72,16 @@ def update_subscriber_info(subscriber_id, **kwargs):
     record_to_update.save()
 
 
-def update_unsubscribe_date(tg_id, date, error_text):
-    record_to_update = Subscribers.get(Subscribers.subscriber_id == tg_id)
-    if 'bot was blocked by the user' in str(error_text):
-        update_subscriber_info(tg_id, unsubscribe_date=date)
-    else:
-        old_data = record_to_update.unsubscribe_date
-        if old_data is None:
-            update_subscriber_info(tg_id, unsubscribe_date=1)
-        else:
-            update_subscriber_info(tg_id, unsubscribe_date=int(old_data) + 1)
+# def update_unsubscribe_date(tg_id, date, error_text):
+#     record_to_update = Subscribers.get(Subscribers.subscriber_id == tg_id)
+#     if 'bot was blocked by the user' in str(error_text):
+#         update_subscriber_info(tg_id, unsubscribe_date=date)
+#     else:
+#         old_data = record_to_update.unsubscribe_date
+#         if old_data is None:
+#             update_subscriber_info(tg_id, unsubscribe_date=1)
+#         else:
+#             update_subscriber_info(tg_id, unsubscribe_date=int(old_data) + 1)
 
 
 
@@ -161,6 +161,24 @@ def get_subscriber_info(subscriber_id):
     else:
         return None
 
+
+def get_cell_value(tg_id, *args):
+    '''
+    Получаем tg_id юзера и названия столбцов чьи значения хотим узнать.
+    !!! Обязательно хотябы 1 arg кроме tg_id !!!
+    :return : Словарь со значениями запрошенных столбцов + tg_id
+    '''
+    new_args_tuple = ('tg_id', *args)
+    dict_values={}
+    model_columns = set(Subscribers._meta.fields.keys())  # Получаем все колонки модели
+    data_keys = set(new_args_tuple)  # Получаем названия из кортежа
+    if data_keys.issubset(model_columns):
+        for column_name in new_args_tuple:
+            # result = Subscribers.select(getattr(Subscribers, column_name)).where(Subscribers.tg_id == tg_id).first()
+            record = Subscribers.get(Subscribers.tg_id == tg_id)
+            column_value = getattr(record, column_name)
+            dict_values[f'{column_name}'] = column_value
+    return dict_values
 
 
 

@@ -12,4 +12,4 @@ def bot_start(message: Message):
                                       "- Напомнит сколько дней осталось до дня рождения\n"
                                       "- Посчитает 'сколько тебе осталось' согласно статистике по стране\n"
                                       "- Расскажет интересные цитаты и поговорки",
-                     reply_markup=default_kb_inline(['Заполнить дату рождения'], ['birthday_date']))
+                     reply_markup=default_kb_inline(['Заполнить дату рождения'], ['start_registration']))

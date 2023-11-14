@@ -4,8 +4,14 @@ from telebot.types import Message, CallbackQuery
 from keyboards.inline.default_inline import default_kb_inline
 from datetime import datetime, timedelta
 from database.botinfo_interaction import get_next_phrase, get_subscriber_info, add_request_to_tab
-from config_data.config import PHOTO_LOCATION
+from config_data.config import PHOTO_LOCATION, MAX_AGE, SOURCE_MAX_AGE
 import pytz
+
+def birthday_of_seconds(timestamp: int, desired_timezone):
+    """переводит таймштамп в дату рождения в указаном часовом поясе"""
+    dt_object_utc = datetime.utcfromtimestamp(float(timestamp)).replace(tzinfo=pytz.utc)
+    birthday = dt_object_utc.astimezone(desired_timezone)
+    return birthday
 
 
 @bot.message_handler(commands=["back_button"])
@@ -88,36 +94,29 @@ def next_bd(current_datetime: datetime, timestamp_birthday: int, desired_timezon
     return days_until_birthday, hours_until_birthday, minutes_until_birthday
 
 
-def day_od(current_datetime, subscriber_dict):
+def day_od(current_datetime: datetime, timestamp_birthday: int, desired_timezone):
+    print('day_od')
+    # Длительность жизни секунд
+    live_period = int(MAX_AGE) * 365 * 24 * 60 * 60
+
+    dod_timestamp = timestamp_birthday + live_period
+
+    current_timestamp = int(current_datetime.timestamp())
+    print(current_timestamp)
     # ================ привожу дату рождения из словаря к нужному виду=============================
     # Разделите день и время
-    date_parts = subscriber_dict['birthday_date'].split('-')
-    time_parts = subscriber_dict['birth_time'].split(':')
-    # Преобразуйте строки в числа
-    year = int(date_parts[0])
-    month = int(date_parts[1])
-    day = int(date_parts[2])
-    hour = int(time_parts[0])
-    minute = int(time_parts[1])
-    # Создайте объект datetime
-    dob = datetime(year, month, day, hour, minute)
+    dt_object_utc = datetime.utcfromtimestamp(float(timestamp_birthday)).replace(tzinfo=pytz.utc)
+    birthday = dt_object_utc.astimezone(desired_timezone)
+    print(birthday)
 
-    sss_age = 73
-    # Расчет даты пенсионного возраста
-
-    retirement_date = dob + timedelta(days=(sss_age * 365))  # Учитываем средний год как 365 дней
-    # Установка времени на 00:00:01
-    retirement_date = retirement_date.replace(hour=0, minute=0, second=1)
-    retirement_date = pytz.timezone(subscriber_dict['timezone']).localize(
-        datetime(retirement_date.year, retirement_date.month, retirement_date.day,
-                 retirement_date.hour, retirement_date.minute))
-    # Рассчитываем разницу
-    time_until_retirement = retirement_date - current_datetime
-    # Извлекаем дни, часы и минуты из разницы
-    days_until_retirement = time_until_retirement.days
-    hours_until_retirement = time_until_retirement.seconds // 3600
-    minutes_until_retirement = (time_until_retirement.seconds % 3600) // 60
-    return days_until_retirement, hours_until_retirement, minutes_until_retirement
+    time_left = dod_timestamp - current_timestamp
+    # Вычисление дней, часов и минут
+    days = time_left // (24 * 3600)
+    remaining_seconds = time_left % (24 * 3600)
+    hours = remaining_seconds // 3600
+    remaining_seconds %= 3600
+    minutes = remaining_seconds // 60
+    return days, hours, minutes
 
 
 @bot.callback_query_handler(func=lambda query: query.data == 'print_result')
@@ -150,7 +149,7 @@ def print_user_info(call: CallbackQuery):
                                                                  subscriber['birthday_date'], desired_timezone)
 
             # до смерти осталось
-            dead_day, dead_hour, dead_min = day_od(current_datetime, subscriber)
+            dead_day, dead_hour, dead_min = day_od(current_datetime_with_timezone, subscriber['birthday_date'], desired_timezone)
             # ========= получаю статус (пожилой подросток и тд....)
             bot.edit_message_text(f"Сейчас: {formatted_datetime}\n"
 

@@ -27,3 +27,5 @@ report_admin_id = os.getenv("REPORT_ADMIN")
 
 PHOTO_LOCATION = os.getenv("PHOTO_LOCATION")
 LOGFILES_LOCATION = os.getenv("LOGFILES_LOCATION")
+SOURCE_MAX_AGE = os.getenv("SOURCE_MAX_AG")
+MAX_AGE = os.getenv("MAX_AGE")

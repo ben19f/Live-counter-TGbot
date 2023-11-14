@@ -19,7 +19,7 @@ class Subscribers(Model):
     added_to_attachment_menu = AnyField()
     subscribe_date = AnyField()
     unsubscribe_date = AnyField()
-    birthday_date = AnyField()
+    birthday_date = IntegerField()
     birth_time = AnyField()
     last_phrase_id = IntegerField()
     response_day = IntegerField()

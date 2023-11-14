@@ -7,10 +7,11 @@ from database.botinfo_interaction import get_next_phrase, get_subscriber_info, a
 from config_data.config import PHOTO_LOCATION
 import pytz
 
+
 @bot.message_handler(commands=["back_button"])
 def make_button(message: Message):
     bot.send_message(message.from_user.id, 'Для продолжения нажми на кнопку или выбери что-то из меню',
-                                 reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print result']))
+                                 reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
 
 
 
@@ -116,12 +117,10 @@ def day_od(current_datetime, subscriber_dict):
     return days_until_retirement, hours_until_retirement, minutes_until_retirement
 
 
-@bot.callback_query_handler(func=lambda query: query.data == 'print result')
+@bot.callback_query_handler(func=lambda query: query.data == 'print_result')
 def print_user_info(call: CallbackQuery):
     emoji_smiley_devil = '😈'
     subscriber = get_subscriber_info(call.from_user.id)
-
-
     if subscriber:
         # =====начинаю запучкать переменные если юзер существует
         desired_timezone = pytz.timezone(subscriber['timezone'])
@@ -130,8 +129,8 @@ def print_user_info(call: CallbackQuery):
         offset = current_datetime.strftime('%z')
         offset_formatted = f"{offset[:3]}:{offset[3:]}"
         formatted_datetime = current_datetime.strftime('%Y-%m-%d %H:%M:%S (UTC %z)').replace(offset, offset_formatted)
-        if subscriber['birthday_date'] and subscriber['birth_time']:
-            add_request_to_tab(subscriber['subscriber_id'])
+        if subscriber['birthday_date']:
+            add_request_to_tab(subscriber['tg_id'])
             # получаю текущие данные
             age_year, age_days, age_hours, age_minutes = get_age(current_datetime, subscriber)
             # получаю фразу
@@ -143,7 +142,7 @@ def print_user_info(call: CallbackQuery):
             dead_day, dead_hour, dead_min = day_od(current_datetime, subscriber)
             # ========= получаю статус (пожилой подросток и тд....)
             bot.edit_message_text(f"Сейчас: {formatted_datetime}\n"
-                                  
+
                                   f"Ты уже прожил:\n"
                                   f"--- {round(age_days, 1)} дней\n"
                                   f"--- {round(age_hours, 1)} часов\n"

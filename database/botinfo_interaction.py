@@ -136,28 +136,15 @@ def get_userid_list():
     return names
 
 
-def get_subscriber_info(subscriber_id):
-    record_exists = Subscribers.select().where(Subscribers.subscriber_id == subscriber_id).exists()
+def get_subscriber_info(subscriber_id) -> dict:
+    """
+    Функция получает id пользователя и читает его данные в БД.
+    :return : Выдаёт словарь всех значений столбцов
+    """
+    record_exists = Subscribers.select().where(Subscribers.tg_id == subscriber_id).exists()
     if record_exists:
-        query = Subscribers.select().where(Subscribers.subscriber_id == subscriber_id)
-        sinfo = {
-            'id': query.get().id,
-            'subscriber_id': query.get().subscriber_id,
-            'subscriber_nickname': query.get().subscriber_nickname,
-            'subscribe_date': query.get().subscribe_date,
-            'unsubscribe_date': query.get().unsubscribe_date,
-            'birthday_date': query.get().birthday_date,
-            'birth_time': query.get().birth_time,
-            'last_phrase_id': query.get().last_phrase_id,
-            'response_day': query.get().response_day,
-            'response_date': query.get().response_date,
-            'counter_reports': query.get().counter_reports,
-            'timezone': query.get().timezone,
-            'notification_period': query.get().notification_period
-        }
-        return sinfo
-    else:
-        return None
+        query = list(Subscribers.select().where(Subscribers.tg_id == subscriber_id).dicts())
+        return query[0]
 
 
 def get_cell_value(tg_id, *args) -> dict:

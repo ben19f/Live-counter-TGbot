@@ -75,5 +75,5 @@ def get_birthday_datetime(call: CallbackQuery, birth_datetime: str):
 
     bot.edit_message_text("Данные записаны!", message_id=call.message.message_id,
                           chat_id=call.message.chat.id, reply_markup=None)
-    bot.send_message(call.from_user.id, 'Теперь можешь нажимать на кнопку',
+    bot.send_message(call.message.chat.id, 'Теперь можешь нажимать на кнопку',
                      reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))

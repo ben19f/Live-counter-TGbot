@@ -1,10 +1,12 @@
 import os
 from dotenv import load_dotenv, find_dotenv
 
-if not find_dotenv():
+dotenv_path = './outside/.env'
+
+if not find_dotenv(dotenv_path):
     exit("Переменные окружения не загружены т.к отсутствует файл .env")
 else:
-    load_dotenv()
+    load_dotenv(dotenv_path)
 
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")

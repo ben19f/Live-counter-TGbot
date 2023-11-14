@@ -3,6 +3,8 @@ from telegram_bot_calendar import DetailedTelegramCalendar, LSTEP
 from states.user_state import Subscriber
 from .default_inline import default_kb_inline
 
+
+@bot.callback_query_handler(func=lambda query: query.data.endswith('change_birthday'))
 def choice_birthday(call):
     calendar, step = DetailedTelegramCalendar(calendar_id=1).build()
     bot.edit_message_text(f'Выбери в календаре дату рождения\n'

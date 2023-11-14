@@ -1,6 +1,7 @@
-from peewee import SqliteDatabase, Model, AnyField, IntegerField
+from peewee import SqliteDatabase, Model, AnyField, IntegerField, TextField
 from config_data.config import DATABASE_LOCATION, LOGFILES_LOCATION
 from datetime import datetime
+
 db = SqliteDatabase(f'{DATABASE_LOCATION}/botinfo_lc.db')
 
 
@@ -26,7 +27,7 @@ class Subscribers(Model):
     counter_reports = AnyField()
     counter_response = AnyField()
     response_week = AnyField()
-    timezone = AnyField()
+    timezone = TextField()
     notification_period = AnyField()
 
     class Meta:
@@ -53,8 +54,7 @@ def add_subscriber(data_dict: dict) -> None:
     record_exists = Subscribers.select().where(Subscribers.tg_id == data_dict.get('tg_id')).exists()
     if not record_exists:
         Subscribers.create(**data_dict)
-    #добавить декоратор: если была ошибка в этой функции написать в логфайл!!!
-
+    # добавить декоратор: если была ошибка в этой функции написать в логфайл!!!
 
 
 def update_subscriber_info(tg_id, **kwargs):
@@ -84,7 +84,6 @@ def update_subscriber_info(tg_id, **kwargs):
 #             update_subscriber_info(tg_id, unsubscribe_date=int(old_data) + 1)
 
 
-
 def add_request_to_tab(subscriber_id) -> None:
     '''
     Функция для счетчика
@@ -108,7 +107,6 @@ def add_request_to_tab(subscriber_id) -> None:
 #     :return:
 #     '''
 #     update_subscriber_info(subscriber_id, counter_reports=current_date)
-
 
 
 def count_active_user():
@@ -162,14 +160,15 @@ def get_subscriber_info(subscriber_id):
         return None
 
 
-def get_cell_value(tg_id, *args):
+def get_cell_value(tg_id, *args) -> dict:
     '''
     Получаем tg_id юзера и названия столбцов чьи значения хотим узнать.
     !!! Обязательно хотябы 1 arg кроме tg_id !!!
     :return : Словарь со значениями запрошенных столбцов + tg_id
     '''
     new_args_tuple = ('tg_id', *args)
-    dict_values={}
+    # print(f'new_args_tuple = {new_args_tuple}')
+    dict_values = {}
     model_columns = set(Subscribers._meta.fields.keys())  # Получаем все колонки модели
     data_keys = set(new_args_tuple)  # Получаем названия из кортежа
     if data_keys.issubset(model_columns):
@@ -179,7 +178,3 @@ def get_cell_value(tg_id, *args):
             column_value = getattr(record, column_name)
             dict_values[f'{column_name}'] = column_value
     return dict_values
-
-
-
-# Subscribers.create(subscriber_id=tg_id, subscriber_nickname=tg_username, subscribe_date=registration_date)

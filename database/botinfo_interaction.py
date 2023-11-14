@@ -92,7 +92,7 @@ def add_request_to_tab(subscriber_id) -> None:
     :return: None
     '''
     # record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
-    current_value = Subscribers.get(Subscribers.subscriber_id == subscriber_id).response_day
+    current_value = Subscribers.get(Subscribers.tg_id == subscriber_id).response_day
     if current_value is None:
         current_value = 0
     new_value = current_value + 1
@@ -117,15 +117,15 @@ def count_active_user():
 def get_next_phrase(subscriber_id):
     max_fn = 53
     column_name = 'test'
-    last_phrase_id = Subscribers.select().where(Subscribers.subscriber_id == subscriber_id).get().last_phrase_id
+    last_phrase_id = Subscribers.select().where(Subscribers.tg_id == subscriber_id).get().last_phrase_id
     # print(last_phrase_id)
     if last_phrase_id == None or last_phrase_id == max_fn:
-        query = Subscribers.update(last_phrase_id=1).where(Subscribers.subscriber_id == subscriber_id)
+        query = Subscribers.update(last_phrase_id=1).where(Subscribers.tg_id == subscriber_id)
         query.execute()
         current_phrase = Phrases.select().where(Phrases.id == 1).get().test
         return current_phrase
     else:
-        query = Subscribers.update(last_phrase_id=last_phrase_id + 1).where(Subscribers.subscriber_id == subscriber_id)
+        query = Subscribers.update(last_phrase_id=last_phrase_id + 1).where(Subscribers.tg_id == subscriber_id)
         query.execute()
         current_phrase = Phrases.select().where(Phrases.id == last_phrase_id + 1).get().test
         return current_phrase

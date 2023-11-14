@@ -11,68 +11,70 @@ import pytz
 @bot.message_handler(commands=["back_button"])
 def make_button(message: Message):
     bot.send_message(message.from_user.id, 'Для продолжения нажми на кнопку или выбери что-то из меню',
-                                 reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
+                     reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
 
 
-
-def get_age(current_datetime, subscriber_dict):
+def get_age(current_datetime: datetime, timestamp_birthday: int, desired_timezone) -> tuple[int, int, int, int]:
     """
-    возраст с учетом таймзоны
+    Считаем точный возраст.
+    : current_datetime: текущее время в формате '2023-11-14 10:41:50.626426+05:00'
+    : timestamp_birthday: timestamp
+    : desired_timezone: pytz.timezone('Asia/Magadan')
     """
-    # ================ привожу дату рождения из словаря к нужному виду=============================
-    # Разделите день и время
-    date_parts = subscriber_dict['birthday_date'].split('-')
-    time_parts = subscriber_dict['birth_time'].split(':')
-    # Преобразуйте строки в числа
-    year = int(date_parts[0])
-    month = int(date_parts[1])
-    day = int(date_parts[2])
-    hour = int(time_parts[0])
-    minute = int(time_parts[1])
-    # Создайте объект datetime
-    dob = datetime(year, month, day, hour, minute)
+    print(f'Функция get_age получила {current_datetime}')
 
-    # Дата рождения с учетом часового пояса
-    dob = pytz.timezone(subscriber_dict['timezone']).localize(datetime(year, month, day, hour, minute))
+
+    # Преобразование timestamp в объект datetime
+    dt_object_utc = datetime.utcfromtimestamp(float(timestamp_birthday)).replace(tzinfo=pytz.utc)
+    birthday = dt_object_utc.astimezone(desired_timezone)
+    print(f'Дата рождения в формате {birthday}')
     # Рассчитайте возраст
-    age = current_datetime - dob
-    # ====================================================
-    # Округлите возраст до минут
-    age_minutes = age.total_seconds() // 60
-    age_hours = age_minutes / 60
-    age_days = age_hours / 24
-    # Вычислите разницу в годах
-    age_year = current_datetime.year - dob.year
 
+    age_year = current_datetime.year - birthday.year
     # Уменьшите год, если день рождения еще не наступил в этом году
-    if (current_datetime.month, current_datetime.day) < (dob.month, dob.day):
+    if (current_datetime.month, current_datetime.day) < (birthday.month, birthday.day):
         age_year -= 1
 
-    return age_year, age_days, age_hours, age_minutes
+    # ====================================================
+    age_timedelta = current_datetime - birthday
+    # Округлите возраст до минут
+    age_minutes = age_timedelta.total_seconds() // 60
+    print(f'age_minutes {age_minutes}')
+    age_hours = age_minutes // 60
+    print(f'age_hours {age_hours}')
+    age_days = age_hours // 24
+    print(f'age_days {age_days}')
 
 
-def next_bd(current_datetime, subscriber_dict):
+    return int(age_year), int(age_days), int(age_hours), int(age_minutes)
 
-    # Разделите день и время
-    date_parts = subscriber_dict['birthday_date'].split('-')
-    time_parts = subscriber_dict['birth_time'].split(':')
+
+def next_bd(current_datetime: datetime, timestamp_birthday: int, desired_timezone):
+    print('функция next_bd')
+    # Преобразование timestamp в объект datetime
+    dt_object_utc = datetime.utcfromtimestamp(float(timestamp_birthday)).replace(tzinfo=pytz.utc)
+    birthday = dt_object_utc.astimezone(desired_timezone)
+
+
+
     # Преобразуйте строки в числа
-    year = int(date_parts[0])
-    month = int(date_parts[1])
-    day = int(date_parts[2])
-    hour = int(time_parts[0])
-    minute = int(time_parts[1])
+    year = int(current_datetime.year)
+    month = int(birthday.month)
+    day = int(birthday.day)
+    hour = int(birthday.hour)
+    minute = int(birthday.minute)
     # Создайте объект datetime
     dob = datetime(year, month, day, hour, minute)
 
     # Находим ближайший будущий день рождения
     birthday_current_year = datetime(current_datetime.year, dob.month, dob.day, dob.hour, dob.minute)
-    current_datetime_format = datetime(current_datetime.year, current_datetime.month, current_datetime.day, current_datetime.hour, current_datetime.minute)
+    current_datetime_format = datetime(current_datetime.year, current_datetime.month, current_datetime.day,
+                                       current_datetime.hour, current_datetime.minute)
     if birthday_current_year < current_datetime_format:
-        next_birthday = pytz.timezone(subscriber_dict['timezone']).localize(
+        next_birthday = desired_timezone.localize(
             datetime(current_datetime_format.year + 1, dob.month, dob.day, dob.hour, dob.minute))
     else:
-        next_birthday = pytz.timezone(subscriber_dict['timezone']).localize(
+        next_birthday = desired_timezone.localize(
             datetime(current_datetime_format.year, dob.month, dob.day, dob.hour, dob.minute))
     # Рассчитываем разницу
 
@@ -106,8 +108,9 @@ def day_od(current_datetime, subscriber_dict):
     retirement_date = dob + timedelta(days=(sss_age * 365))  # Учитываем средний год как 365 дней
     # Установка времени на 00:00:01
     retirement_date = retirement_date.replace(hour=0, minute=0, second=1)
-    retirement_date = pytz.timezone(subscriber_dict['timezone']).localize(datetime(retirement_date.year, retirement_date.month, retirement_date.day,
-                                       retirement_date.hour, retirement_date.minute))
+    retirement_date = pytz.timezone(subscriber_dict['timezone']).localize(
+        datetime(retirement_date.year, retirement_date.month, retirement_date.day,
+                 retirement_date.hour, retirement_date.minute))
     # Рассчитываем разницу
     time_until_retirement = retirement_date - current_datetime
     # Извлекаем дни, часы и минуты из разницы
@@ -119,24 +122,32 @@ def day_od(current_datetime, subscriber_dict):
 
 @bot.callback_query_handler(func=lambda query: query.data == 'print_result')
 def print_user_info(call: CallbackQuery):
+    current_datetime = datetime.now()
     emoji_smiley_devil = '😈'
     subscriber = get_subscriber_info(call.from_user.id)
     if subscriber:
-        # =====начинаю запучкать переменные если юзер существует
         desired_timezone = pytz.timezone(subscriber['timezone'])
-        current_datetime = datetime.now(desired_timezone)
+        current_datetime_with_timezone = desired_timezone.localize(current_datetime)
         # Форматируем смещение часового пояса в требуемый формат
-        offset = current_datetime.strftime('%z')
+        offset = current_datetime_with_timezone.strftime('%z')
+
         offset_formatted = f"{offset[:3]}:{offset[3:]}"
-        formatted_datetime = current_datetime.strftime('%Y-%m-%d %H:%M:%S (UTC %z)').replace(offset, offset_formatted)
+        print(f'offset_formatted {offset_formatted}')
+        formatted_datetime = current_datetime_with_timezone.strftime('%Y-%m-%d %H:%M:%S (UTC %z)').replace(offset,
+                                                                                                           offset_formatted)
+        print(f'formatted_datetime {formatted_datetime}')
+        print(f'передаю в функцию {current_datetime_with_timezone}')
         if subscriber['birthday_date']:
             add_request_to_tab(subscriber['tg_id'])
             # получаю текущие данные
-            age_year, age_days, age_hours, age_minutes = get_age(current_datetime, subscriber)
+            age_year, age_days, age_hours, age_minutes = get_age(current_datetime_with_timezone,
+                                                                 subscriber['birthday_date'], desired_timezone)
             # получаю фразу
-            phrase = get_next_phrase(subscriber['subscriber_id'])
+            phrase = get_next_phrase(subscriber['tg_id'])
             # ===================== ближайший др
-            dub, hub, mub = next_bd(current_datetime, subscriber)
+
+            dub, hub, mub = next_bd(current_datetime_with_timezone,
+                                                                 subscriber['birthday_date'], desired_timezone)
 
             # до смерти осталось
             dead_day, dead_hour, dead_min = day_od(current_datetime, subscriber)
@@ -159,8 +170,8 @@ def print_user_info(call: CallbackQuery):
                                   reply_markup=None)
             with open(f'{PHOTO_LOCATION}/reklama.jpg', 'rb') as photo:
                 bot.send_photo(call.from_user.id, photo, caption=f'========================\n'
-                                                f'{phrase}\n'
-                                                f'========================')
+                                                                 f'{phrase}\n'
+                                                                 f'========================')
             bot.send_message(call.from_user.id, 'Для продолжения нажми на кнопку или выбери что-то из меню',
                              reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print result']))
         else:

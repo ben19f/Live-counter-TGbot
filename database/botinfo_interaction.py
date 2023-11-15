@@ -132,7 +132,7 @@ def get_next_phrase(subscriber_id):
 
 
 def get_userid_list():
-    names = [subscriber.subscriber_id for subscriber in Subscribers.select()]
+    names = [subscriber.tg_id for subscriber in Subscribers.select()]
     return names
 
 

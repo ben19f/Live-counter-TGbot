@@ -105,8 +105,8 @@ def print_user_info(call: CallbackQuery):
             # ========= получаю статус (пожилой подросток и тд....)
             formatted_datetime = current_datetime.strftime("%d-%m-%Y %H:%M:%S (UTC %z)").replace(offset,
                                                                                                  offset_formatted)
-            # bot.delete_message(chat_id=chat_id, message_id=message_id)
-            bot.edit_message_text(f"Сейчас: {formatted_datetime}\n"
+            bot.delete_message(message_id=call.message.message_id, chat_id=call.message.chat.id)
+            bot.send_message(call.from_user.id, f"Сейчас: {formatted_datetime}\n"
 
                                   f"Ты уже прожил:\n"
                                   f"--- {round(age_days, 1)} дней\n"
@@ -119,8 +119,7 @@ def print_user_info(call: CallbackQuery):
                                   f"(источник: {SOURCE_MAX_AGE}\)\n\n"
                                   f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до 73х лет)"
                                   # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
-                                  , message_id=call.message.message_id, chat_id=call.message.chat.id,
-                                  reply_markup=None)
+                             )
             with open(f'{PHOTO_LOCATION}/reklama.jpg', 'rb') as photo:
                 bot.send_photo(call.from_user.id, photo, caption=f'========================\n'
                                                                  f'{phrase}\n'

@@ -18,7 +18,7 @@ class Subscribers(Model):
     is_premium = AnyField()
     added_to_attachment_menu = AnyField()
     subscribe_date = AnyField()
-    unsubscribe_date = AnyField()
+    unsubscribe_date = IntegerField()
     birthday_date = IntegerField()
     birth_time = AnyField()
     last_phrase_id = IntegerField()
@@ -72,23 +72,11 @@ def update_subscriber_info(tg_id, **kwargs):
     record_to_update.save()
 
 
-# def update_unsubscribe_date(tg_id, date, error_text):
-#     record_to_update = Subscribers.get(Subscribers.subscriber_id == tg_id)
-#     if 'bot was blocked by the user' in str(error_text):
-#         update_subscriber_info(tg_id, unsubscribe_date=date)
-#     else:
-#         old_data = record_to_update.unsubscribe_date
-#         if old_data is None:
-#             update_subscriber_info(tg_id, unsubscribe_date=1)
-#         else:
-#             update_subscriber_info(tg_id, unsubscribe_date=int(old_data) + 1)
-
-
 def add_request_to_tab(subscriber_id) -> None:
     '''
     Функция для счетчика
     получает айди абонента и увеличивает количество запросов на 1
-    :param soldier_id:
+    :param subscriber_id: tg_id
     :return: None
     '''
     # record_to_update = Subscribers.get(Subscribers.subscriber_id == subscriber_id)
@@ -97,16 +85,6 @@ def add_request_to_tab(subscriber_id) -> None:
         current_value = 0
     new_value = current_value + 1
     update_subscriber_info(subscriber_id, response_day=new_value)
-
-
-# def add_report_to_tab(subscriber_id, current_date):
-#     '''
-#     фенкция получает id того кто хочет сообщить об ошибке
-#     и текущую дату и заносит дату последнего отчета в таблицу
-#     :param soldier_id:
-#     :return:
-#     '''
-#     update_subscriber_info(subscriber_id, counter_reports=current_date)
 
 
 def count_active_user():
@@ -165,3 +143,15 @@ def get_cell_value(tg_id, *args) -> dict:
             column_value = getattr(record, column_name)
             dict_values[f'{column_name}'] = column_value
     return dict_values
+
+
+def update_unsubscribe_date(tg_id, date, error_text):
+    record_to_update = Subscribers.get(Subscribers.tg_id == tg_id)
+    if 'bot was blocked by the user' in str(error_text):
+        update_subscriber_info(tg_id, unsubscribe_date=date)
+    else:
+        old_data = record_to_update.unsubscribe_date
+        if old_data is None:
+            update_subscriber_info(tg_id, unsubscribe_date=1)
+        else:
+            update_subscriber_info(tg_id, unsubscribe_date=int(old_data) + 1)

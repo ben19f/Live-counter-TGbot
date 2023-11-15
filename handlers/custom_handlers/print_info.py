@@ -107,17 +107,16 @@ def print_user_info(call: CallbackQuery):
                                                                                                  offset_formatted)
             bot.delete_message(message_id=call.message.message_id, chat_id=call.message.chat.id)
             bot.send_message(call.from_user.id, f"Сейчас: {formatted_datetime}\n"
-
                                   f"Ты уже прожил:\n"
-                                  f"--- {round(age_days, 1)} дней\n"
-                                  f"--- {round(age_hours, 1)} часов\n"
-                                  f"--- {int(round(age_minutes, 0))} минут\n\n"
+                                  f"--- {age_days} дней\n"
+                                  f"--- {age_hours} часов\n"
+                                  f"--- {age_minutes} минут\n\n"
                                   f"Тебе {age_year} года/лет\n\n"
                                   f"До ближайшего дня рождения ({next_bd.strftime('%d-%m-%Y')}) осталось:\n"
                                   f"{dub} дней, {hub} часов, {mub} минут\n\n"
                                   f"Ожидаемая продолжительность жизни в России {MAX_AGE} года\n"
                                   f"(источник: {SOURCE_MAX_AGE}\)\n\n"
-                                  f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до 73х лет)"
+                                  f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до {MAX_AGE}х лет)"
                                   # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
                              )
             with open(f'{PHOTO_LOCATION}/reklama.jpg', 'rb') as photo:

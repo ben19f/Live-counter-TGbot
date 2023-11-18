@@ -20,7 +20,6 @@ class Subscribers(Model):
     subscribe_date = AnyField()
     unsubscribe_date = IntegerField()
     birthday_date = IntegerField()
-    birth_time = AnyField()
     last_phrase_id = IntegerField()
     response_day = IntegerField()
     response_date = AnyField()

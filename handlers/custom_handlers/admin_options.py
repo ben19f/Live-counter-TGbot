@@ -26,10 +26,10 @@ def counter_subscribers(message: Message):
 
 # ==================== отправка одному
 
-@bot.message_handler(commands=["send_to"], func=lambda message: message.from_user.id == int(admin_id))
+@bot.message_handler(commands=["send_private"], func=lambda message: message.from_user.id == int(admin_id))
 def ask_id(message: Message):
     bot.set_state(message.from_user.id, Admin.individual_id, message.chat.id)
-    bot.send_message(message.from_user.id, "Введите id кому хотите написать")
+    bot.send_message(message.from_user.id, "Введите id или username кому хотите написать")
 
 @bot.message_handler(state=Admin.individual_id, func=lambda message: message.from_user.id == int(admin_id))
 def get_message_text(message: Message):
@@ -46,7 +46,11 @@ def get_message_text(message: Message):
 @bot.message_handler(state=Admin.individual_text, func=lambda message: message.from_user.id == int(admin_id))
 def send_private_message(message: Message):
     bot.set_state(message.from_user.id, Admin.after, message.chat.id)
-    with bot.retrieve_data(message.from_user.id) as data:
-        bot.send_message(int(data['individual_id']), f'{message.text}')
-        bot.send_message(int(data['individual_id']), 'Для продолжения нажми на кнопку или выбери что-то из меню',
-                         reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
+    try:
+        with bot.retrieve_data(message.from_user.id) as data:
+            bot.send_message(int(data['individual_id']), f'{message.text}')
+            bot.send_message(int(data['individual_id']), 'Для продолжения нажми на кнопку или выбери что-то из меню',
+                             reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
+    except telebot.apihelper.ApiException as e:
+        bot.send_message(int(admin_id), 'Отправка не удалась читай логи')
+        update_unsubscribe_date(message.from_user.id, int(datetime.now().timestamp()), str(e))

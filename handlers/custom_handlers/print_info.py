@@ -41,7 +41,7 @@ def get_age(current_datetime: datetime, timestamp_birthday: int, desired_timezon
 
 
 def next_birthday(current_datetime: datetime, timestamp_birthday: int, desired_timezone):
-    """расчет ближайшего ДР"""
+    """Расчет ближайшего ДР"""
     # надо добавить расчет с учетом 29 февраля
     # Преобразование timestamp в объект datetime
     birthday = birthday_of_seconds(timestamp_birthday, desired_timezone)

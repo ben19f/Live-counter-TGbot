@@ -37,6 +37,7 @@ class Subscribers(Model):
 class Phrases(Model):
     id = IntegerField()
     test = AnyField()
+    image = TextField()
 
     class Meta:
         database = db
@@ -91,7 +92,7 @@ def count_active_user():
     return count_rows
 
 
-def get_next_phrase(subscriber_id):
+def get_next_phrase_image(subscriber_id):
     max_fn = 53
     column_name = 'test'
     last_phrase_id = Subscribers.select().where(Subscribers.tg_id == subscriber_id).get().last_phrase_id
@@ -105,7 +106,8 @@ def get_next_phrase(subscriber_id):
         query = Subscribers.update(last_phrase_id=last_phrase_id + 1).where(Subscribers.tg_id == subscriber_id)
         query.execute()
         current_phrase = Phrases.select().where(Phrases.id == last_phrase_id + 1).get().test
-        return current_phrase
+        current_image = Phrases.select().where(Phrases.id == last_phrase_id + 1).get().image
+        return current_phrase, current_image
 
 
 def get_userid_list():

@@ -2,9 +2,10 @@ from loader import bot
 from telebot.types import Message, CallbackQuery
 from keyboards.inline.default_inline import default_kb_inline
 from datetime import datetime, timedelta
-from database.botinfo_interaction import get_next_phrase, get_subscriber_info, add_request_to_tab
+from database.botinfo_interaction import get_next_phrase_image, get_subscriber_info, add_request_to_tab
 from config_data.config import PHOTO_LOCATION, MAX_AGE, SOURCE_MAX_AGE
 import pytz
+import os
 
 def birthday_of_seconds(timestamp: int, desired_timezone):
     """Переводит таймштамп в дату рождения в указаном часовом поясе"""
@@ -93,7 +94,8 @@ def print_user_info(call: CallbackQuery):
         if subscriber['birthday_date']:
             # получаю фразу и записываю запрос в счетчик
             add_request_to_tab(subscriber['tg_id'])
-            phrase = get_next_phrase(subscriber['tg_id'])
+            phrase, image_path = get_next_phrase_image(subscriber['tg_id'])
+            absolute_path = os.path.join(os.getcwd(), image_path)
             # получаю текущие данные
             age_year, age_days, age_hours, age_minutes = get_age(current_datetime,
                                                                  subscriber['birthday_date'], desired_timezone)
@@ -119,7 +121,9 @@ def print_user_info(call: CallbackQuery):
                                   f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до {MAX_AGE}х лет)"
                                   # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
                              )
-            with open(f'{PHOTO_LOCATION}/reklama.jpg', 'rb') as photo:
+
+            # with open(f'../../outside/images/1.jpg', 'rb') as photo:
+            with open(f'{absolute_path}', 'rb') as photo:
                 bot.send_photo(call.from_user.id, photo, caption=f'========================\n'
                                                                  f'{phrase}\n'
                                                                  f'========================')

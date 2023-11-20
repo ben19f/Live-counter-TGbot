@@ -20,7 +20,7 @@ def make_button(message: Message):
                      reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
 
 
-def get_age(current_datetime: datetime, timestamp_birthday: int, desired_timezone) -> tuple[int, int, int, int]:
+def get_age(current_datetime: datetime, timestamp_birthday: int, desired_timezone):
     """
     Считаем точный возраст.
     :current_datetime datetime: текущее время в формате '2023-11-14 10:41:50.626426+05:00'

@@ -101,7 +101,8 @@ def get_next_phrase_image(subscriber_id):
         query = Subscribers.update(last_phrase_id=1).where(Subscribers.tg_id == subscriber_id)
         query.execute()
         current_phrase = Phrases.select().where(Phrases.id == 1).get().test
-        return current_phrase
+        current_image = Phrases.select().where(Phrases.id == 1).get().image
+        return current_phrase, current_image
     else:
         query = Subscribers.update(last_phrase_id=last_phrase_id + 1).where(Subscribers.tg_id == subscriber_id)
         query.execute()

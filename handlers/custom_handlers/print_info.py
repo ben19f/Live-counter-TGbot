@@ -134,3 +134,52 @@ def print_user_info(call: CallbackQuery):
             bot.send_message(call.from_user.id, 'анкета заполнена некорректно перезапустите бота')
     else:
         bot.send_message(call.from_user.id, 'Вы не запустили бота')
+
+
+
+# =================================== отправка отчета по требованию админа юзеру
+def manual_print_user_info(tg_uid):
+    subscriber = get_subscriber_info(tg_uid)
+    if subscriber:
+        desired_timezone = pytz.timezone(subscriber['timezone'])
+        current_datetime = datetime.now(desired_timezone)
+        emoji_smiley_devil = '😈'
+        # Форматируем смещение часового пояса в требуемый формат
+        offset = current_datetime.strftime('%z')
+        offset_formatted = f"{offset[:3]}:{offset[3:]}"
+        if subscriber['birthday_date']:
+            # получаю фразу и записываю запрос в счетчик
+            add_request_to_tab(subscriber['tg_id'])
+            phrase, image_path = get_next_phrase_image(subscriber['tg_id'])
+            # получаю текущие данные
+            age_year, age_days, age_hours, age_minutes = get_age(current_datetime,
+                                                                 subscriber['birthday_date'], desired_timezone)
+
+            next_bd, dub, hub, mub = next_birthday(current_datetime,
+                                                   subscriber['birthday_date'], desired_timezone)
+
+            dead_day, dead_hour, dead_min = day_od(current_datetime, subscriber['birthday_date'])
+            # ========= получаю статус (пожилой подросток и тд....)
+            formatted_datetime = current_datetime.strftime("%d-%m-%Y %H:%M:%S (UTC %z)").replace(offset,
+                                                                                                 offset_formatted)
+            bot.send_message(tg_uid, f"Сейчас: {formatted_datetime}\n"
+                                  f"Ты уже прожил:\n"
+                                  f"--- {age_days} дней\n"
+                                  f"--- {age_hours} часов\n"
+                                  f"--- {age_minutes} минут\n\n"
+                                  f"Тебе {age_year} года/лет\n\n"
+                                  f"До ближайшего дня рождения ({next_bd.strftime('%d-%m-%Y')}) осталось:\n"
+                                  f"{dub} дней, {hub} часов, {mub} минут\n\n"
+                                  f"Ожидаемая продолжительность жизни в России {MAX_AGE} года\n"
+                                  f"(источник: {SOURCE_MAX_AGE}\)\n\n"
+                                  f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до {MAX_AGE}х лет)"
+                                  # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
+                             )
+
+            # with open(f'../../outside/images/1.jpg', 'rb') as photo:
+            with open(f'{PHOTO_LOCATION}/{image_path}', 'rb') as photo:
+                bot.send_photo(tg_uid, photo, caption=f'========================\n'
+                                                                 f'{phrase}\n'
+                                                                 f'========================')
+            bot.send_message(tg_uid, 'Для продолжения нажми на кнопку или выбери что-то из меню',
+                             reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))

@@ -7,6 +7,7 @@ from states.admin_state import Admin
 from datetime import datetime
 from keyboards.inline.default_inline import default_kb_inline
 from database.botinfo_interaction import get_cell_value
+from handlers.custom_handlers.print_info import manual_print_user_info
 
 @bot.message_handler(commands=["admin"], func=lambda message: message.from_user.id == int(admin_id))
 def print_admin_commands(message: Message):
@@ -14,7 +15,7 @@ def print_admin_commands(message: Message):
                           f"/subscribers - посмотреть число подписчиков\n"
                           f"/send_advert - разослать рекламу\n"
                           f"/send_private - написать одному пользователю\n"
-                          f"/send_for_all - разослать всем пользователям")
+                          f"/send_for_all - разослать всем пользователям их инфу")
 
 
 @bot.message_handler(commands=["subscribers"], func=lambda message: message.from_user.id == int(admin_id))
@@ -54,3 +55,20 @@ def send_private_message(message: Message):
     except telebot.apihelper.ApiException as e:
         bot.send_message(int(admin_id), 'Отправка не удалась читай логи')
         update_unsubscribe_date(message.from_user.id, int(datetime.now().timestamp()), str(e))
+
+
+
+
+# =================================== отправка отчета по требованию админа юзеру
+@bot.message_handler(commands=["send_for_all"], func=lambda message: message.from_user.id == int(admin_id))
+def send_for_all_info (message: Message):
+    bot.reply_to(message, f"Число подписчиков до отправки = {count_active_user()}")
+    for uid in get_userid_list():
+        if uid != int(admin_id):
+            try:
+                # Попытка отправить сообщение
+                manual_print_user_info(uid)
+            except telebot.apihelper.ApiException as e:
+                update_unsubscribe_date(uid, int(datetime.now().timestamp()), str(e))
+
+    bot.reply_to(message, f"Число активных подписчиков после отправки = {count_active_user()}")

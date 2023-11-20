@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from database.botinfo_interaction import get_next_phrase_image, get_subscriber_info, add_request_to_tab
 from config_data.config import PHOTO_LOCATION, MAX_AGE, SOURCE_MAX_AGE
 import pytz
-import os
+# import os
 
 def birthday_of_seconds(timestamp: int, desired_timezone):
     """Переводит таймштамп в дату рождения в указаном часовом поясе"""
@@ -95,7 +95,8 @@ def print_user_info(call: CallbackQuery):
             # получаю фразу и записываю запрос в счетчик
             add_request_to_tab(subscriber['tg_id'])
             phrase, image_path = get_next_phrase_image(subscriber['tg_id'])
-            absolute_path = os.path.join(os.getcwd(), image_path)
+            # phrase, image_path = get_next_phrase_image(subscriber['tg_id'])
+            # absolute_path = os.path.join(os.getcwd(), image_path)
             # получаю текущие данные
             age_year, age_days, age_hours, age_minutes = get_age(current_datetime,
                                                                  subscriber['birthday_date'], desired_timezone)
@@ -123,7 +124,7 @@ def print_user_info(call: CallbackQuery):
                              )
 
             # with open(f'../../outside/images/1.jpg', 'rb') as photo:
-            with open(f'{absolute_path}', 'rb') as photo:
+            with open(f'{PHOTO_LOCATION}/{image_path}', 'rb') as photo:
                 bot.send_photo(call.from_user.id, photo, caption=f'========================\n'
                                                                  f'{phrase}\n'
                                                                  f'========================')

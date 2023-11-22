@@ -2,7 +2,7 @@ import telebot
 
 from loader import bot
 from telebot.types import Message, CallbackQuery
-from database.botinfo_interaction import count_active_user, get_userid_list, update_unsubscribe_date
+from database.botinfo_interaction import get_userid_list, update_unsubscribe_date
 from config_data.config import admin_id
 from states.admin_state import Admin
 from datetime import datetime

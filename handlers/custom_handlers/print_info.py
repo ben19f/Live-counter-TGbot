@@ -3,7 +3,7 @@ from telebot.types import Message, CallbackQuery
 from keyboards.inline.default_inline import default_kb_inline
 from datetime import datetime, timedelta
 from database.botinfo_interaction import get_next_phrase_image, get_subscriber_info, add_request_to_tab
-from config_data.config import PHOTO_LOCATION, MAX_AGE, SOURCE_MAX_AGE
+from config_data.config import PHOTO_LOCATION, MAX_AGE, SOURCE_MAX_AGE, admin_id, LOGFILES_LOCATION
 import pytz
 # import os
 
@@ -97,39 +97,46 @@ def print_user_info(call: CallbackQuery):
             phrase, image_path = get_next_phrase_image(subscriber['tg_id'])
             # phrase, image_path = get_next_phrase_image(subscriber['tg_id'])
             # absolute_path = os.path.join(os.getcwd(), image_path)
+            try:
             # получаю текущие данные
-            age_year, age_days, age_hours, age_minutes = get_age(current_datetime,
-                                                                 subscriber['birthday_date'], desired_timezone)
+                age_year, age_days, age_hours, age_minutes = get_age(current_datetime,
+                                                                     subscriber['birthday_date'], desired_timezone)
 
-            next_bd, dub, hub, mub = next_birthday(current_datetime,
-                                                   subscriber['birthday_date'], desired_timezone)
+                next_bd, dub, hub, mub = next_birthday(current_datetime,
+                                                       subscriber['birthday_date'], desired_timezone)
 
-            dead_day, dead_hour, dead_min = day_od(current_datetime, subscriber['birthday_date'])
-            # ========= получаю статус (пожилой подросток и тд....)
-            formatted_datetime = current_datetime.strftime("%d-%m-%Y %H:%M:%S (UTC %z)").replace(offset,
-                                                                                                 offset_formatted)
-            bot.delete_message(message_id=call.message.message_id, chat_id=call.message.chat.id)
-            bot.send_message(call.from_user.id, f"Сейчас: {formatted_datetime}\n"
-                                  f"Ты уже прожил:\n"
-                                  f"--- {age_days} дней\n"
-                                  f"--- {age_hours} часов\n"
-                                  f"--- {age_minutes} минут\n\n"
-                                  f"Тебе {age_year} года/лет\n\n"
-                                  f"До ближайшего дня рождения ({next_bd.strftime('%d-%m-%Y')}) осталось:\n"
-                                  f"{dub} дней, {hub} часов, {mub} минут\n\n"
-                                  f"Ожидаемая продолжительность жизни в России {MAX_AGE} года\n"
-                                  f"(источник: {SOURCE_MAX_AGE}\)\n\n"
-                                  f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до {MAX_AGE}х лет)"
-                                  # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
-                             )
+                dead_day, dead_hour, dead_min = day_od(current_datetime, subscriber['birthday_date'])
+                # ========= получаю статус (пожилой подросток и тд....)
+                formatted_datetime = current_datetime.strftime("%d-%m-%Y %H:%M:%S (UTC %z)").replace(offset,
+                                                                                                     offset_formatted)
+                bot.delete_message(message_id=call.message.message_id, chat_id=call.message.chat.id)
+                bot.send_message(call.from_user.id, f"Сейчас: {formatted_datetime}\n"
+                                      f"Ты уже прожил:\n"
+                                      f"--- {age_days} дней\n"
+                                      f"--- {age_hours} часов\n"
+                                      f"--- {age_minutes} минут\n\n"
+                                      f"Тебе {age_year} года/лет\n\n"
+                                      f"До ближайшего дня рождения ({next_bd.strftime('%d-%m-%Y')}) осталось:\n"
+                                      f"{dub} дней, {hub} часов, {mub} минут\n\n"
+                                      f"Ожидаемая продолжительность жизни в России {MAX_AGE} года\n"
+                                      f"(источник: {SOURCE_MAX_AGE}\)\n\n"
+                                      f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до {MAX_AGE}х лет)"
+                                      # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
+                                 )
 
-            # with open(f'../../outside/images/1.jpg', 'rb') as photo:
-            with open(f'{PHOTO_LOCATION}/{image_path}', 'rb') as photo:
-                bot.send_photo(call.from_user.id, photo, caption=f'========================\n'
-                                                                 f'{phrase}\n'
-                                                                 f'========================')
-            bot.send_message(call.from_user.id, 'Для продолжения нажми на кнопку или выбери что-то из меню',
-                             reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
+                # with open(f'../../outside/images/1.jpg', 'rb') as photo:
+                with open(f'{PHOTO_LOCATION}/{image_path}', 'rb') as photo:
+                    bot.send_photo(call.from_user.id, photo, caption=f'========================\n'
+                                                                     f'{phrase}\n'
+                                                                     f'========================')
+                bot.send_message(call.from_user.id, 'Для продолжения нажми на кнопку или выбери что-то из меню',
+                                 reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
+            except Exception:
+                bot.send_message(call.from_user.id, 'чтото не так на стороне нашего сервера\n'
+                                                    'Приносим извинения за эту ошибку\n'
+                                                    ' перезапустите бота через меню')
+                with open(f'{LOGFILES_LOCATION}/error_logs.txt', 'a') as file:
+                    file.write(f"у юзера {call.from_user.id} Были ошибки при запросе инфы. дата происшествия {current_datetime}\n")
         else:
             bot.send_message(call.from_user.id, 'анкета заполнена некорректно перезапустите бота')
     else:
@@ -152,34 +159,42 @@ def manual_print_user_info(tg_uid):
             add_request_to_tab(subscriber['tg_id'])
             phrase, image_path = get_next_phrase_image(subscriber['tg_id'])
             # получаю текущие данные
-            age_year, age_days, age_hours, age_minutes = get_age(current_datetime,
-                                                                 subscriber['birthday_date'], desired_timezone)
+            try:
+                age_year, age_days, age_hours, age_minutes = get_age(current_datetime,
+                                                                     subscriber['birthday_date'], desired_timezone)
 
-            next_bd, dub, hub, mub = next_birthday(current_datetime,
-                                                   subscriber['birthday_date'], desired_timezone)
+                next_bd, dub, hub, mub = next_birthday(current_datetime,
+                                                       subscriber['birthday_date'], desired_timezone)
 
-            dead_day, dead_hour, dead_min = day_od(current_datetime, subscriber['birthday_date'])
-            # ========= получаю статус (пожилой подросток и тд....)
-            formatted_datetime = current_datetime.strftime("%d-%m-%Y %H:%M:%S (UTC %z)").replace(offset,
-                                                                                                 offset_formatted)
-            bot.send_message(tg_uid, f"Сейчас: {formatted_datetime}\n"
-                                  f"Ты уже прожил:\n"
-                                  f"--- {age_days} дней\n"
-                                  f"--- {age_hours} часов\n"
-                                  f"--- {age_minutes} минут\n\n"
-                                  f"Тебе {age_year} года/лет\n\n"
-                                  f"До ближайшего дня рождения ({next_bd.strftime('%d-%m-%Y')}) осталось:\n"
-                                  f"{dub} дней, {hub} часов, {mub} минут\n\n"
-                                  f"Ожидаемая продолжительность жизни в России {MAX_AGE} года\n"
-                                  f"(источник: {SOURCE_MAX_AGE}\)\n\n"
-                                  f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до {MAX_AGE}х лет)"
-                                  # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
-                             )
+                dead_day, dead_hour, dead_min = day_od(current_datetime, subscriber['birthday_date'])
+                # ========= получаю статус (пожилой подросток и тд....)
+                formatted_datetime = current_datetime.strftime("%d-%m-%Y %H:%M:%S (UTC %z)").replace(offset,
+                                                                                                     offset_formatted)
+                bot.send_message(tg_uid, f"Сейчас: {formatted_datetime}\n"
+                                      f"Ты уже прожил:\n"
+                                      f"--- {age_days} дней\n"
+                                      f"--- {age_hours} часов\n"
+                                      f"--- {age_minutes} минут\n\n"
+                                      f"Тебе {age_year} года/лет\n\n"
+                                      f"До ближайшего дня рождения ({next_bd.strftime('%d-%m-%Y')}) осталось:\n"
+                                      f"{dub} дней, {hub} часов, {mub} минут\n\n"
+                                      f"Ожидаемая продолжительность жизни в России {MAX_AGE} года\n"
+                                      f"(источник: {SOURCE_MAX_AGE}\)\n\n"
+                                      f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до {MAX_AGE}х лет)"
+                                      # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
+                                 )
 
-            # with open(f'../../outside/images/1.jpg', 'rb') as photo:
-            with open(f'{PHOTO_LOCATION}/{image_path}', 'rb') as photo:
-                bot.send_photo(tg_uid, photo, caption=f'========================\n'
-                                                                 f'{phrase}\n'
-                                                                 f'========================')
-            bot.send_message(tg_uid, 'Для продолжения нажми на кнопку или выбери что-то из меню',
-                             reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
+                # with open(f'../../outside/images/1.jpg', 'rb') as photo:
+                with open(f'{PHOTO_LOCATION}/{image_path}', 'rb') as photo:
+                    bot.send_photo(tg_uid, photo, caption=f'========================\n'
+                                                                     f'{phrase}\n'
+                                                                     f'========================')
+                bot.send_message(tg_uid, 'Для продолжения нажми на кнопку или выбери что-то из меню',
+                                 reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
+            except Exception:
+                with open(f'{LOGFILES_LOCATION}/error_logs.txt', 'a') as file:
+                    file.write(f"у юзера {tg_uid} Были ошибки при рассылке инфы всем юзерам. дата происшествия {current_datetime}\n")
+        else:
+            bot.send_message(tg_uid, 'Если бы вы закончили регистрацию я бы мог прислать вам свои расчеты\n'
+                                     'Перезапустите бота и введите данные для этого вам надо ввести команду\n'
+                                     '/start')

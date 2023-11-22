@@ -2,12 +2,13 @@ import telebot
 from loader import bot
 from telebot.types import Message
 from database.botinfo_interaction import count_active_user, get_userid_list, update_unsubscribe_date
-from config_data.config import admin_id
+from config_data.config import admin_id, LOGFILES_LOCATION
 from states.admin_state import Admin
 from datetime import datetime
 from keyboards.inline.default_inline import default_kb_inline
 from database.botinfo_interaction import get_cell_value
 from handlers.custom_handlers.print_info import manual_print_user_info
+import os
 
 @bot.message_handler(commands=["admin"], func=lambda message: message.from_user.id == int(admin_id))
 def print_admin_commands(message: Message):
@@ -63,6 +64,7 @@ def send_private_message(message: Message):
 @bot.message_handler(commands=["send_for_all"], func=lambda message: message.from_user.id == int(admin_id))
 def send_for_all_info (message: Message):
     bot.reply_to(message, f"Число подписчиков до отправки = {count_active_user()}")
+    logsize = os.path.getsize(f'{LOGFILES_LOCATION}/error_logs.txt')
     for uid in get_userid_list():
         if uid != int(admin_id):
             try:
@@ -70,5 +72,8 @@ def send_for_all_info (message: Message):
                 manual_print_user_info(uid)
             except telebot.apihelper.ApiException as e:
                 update_unsubscribe_date(uid, int(datetime.now().timestamp()), str(e))
+    new_logsize = os.path.getsize(f'{LOGFILES_LOCATION}/error_logs.txt')
+    if not logsize == new_logsize:
+        bot.send_message(message.from_user.id, 'были ошибки при отправке')
 
     bot.reply_to(message, f"Число активных подписчиков после отправки = {count_active_user()}")

@@ -27,15 +27,17 @@ def get_advert_text(call: CallbackQuery):
 @bot.message_handler(state=Admin.advertising_text, func=lambda message: message.from_user.id == int(admin_id))
 def send_advert_text(message: Message):
     bot.set_state(message.from_user.id, Admin.after, message.chat.id)
+    counter = 0
     for uid in get_userid_list():
         try:
             # Попытка отправить сообщение
             bot.send_message(uid, f'{message.text}')
             bot.send_message(uid, 'Для продолжения нажми на кнопку или выбери что-то из меню',
                              reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
+            counter += 1
         except telebot.apihelper.ApiException as e:
             update_unsubscribe_date(uid, int(datetime.now().timestamp()), str(e))
-
+    bot.send_message(message.from_user.id, f'сообщени доставлено {counter} пользователям')
 # ==========
 
 @bot.callback_query_handler(state=Admin.advertising, func=lambda query: query.data == 'image+text' and query.from_user.id == int(admin_id))
@@ -72,6 +74,7 @@ def get_advertising_image(message: Message):
 @bot.callback_query_handler(state=Admin.advertising_image, func=lambda query: query.data == 'send_advert' and query.from_user.id == int(admin_id))
 def send_advert_text(call: CallbackQuery):
     bot.set_state(call.from_user.id, Admin.after, call.message.chat.id)
+    counter = 0
     for uid in get_userid_list():
         try:
             with bot.retrieve_data(call.from_user.id, call.message.chat.id) as data:
@@ -80,8 +83,11 @@ def send_advert_text(call: CallbackQuery):
                                caption=f"{data['advertising_image_description']}")
             bot.send_message(uid, 'Для продолжения нажми на кнопку или выбери что-то из меню',
                              reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
+            counter += 1
         except telebot.apihelper.ApiException as e:
             update_unsubscribe_date(uid, int(datetime.now().timestamp()), str(e))
+    bot.send_message(call.from_user.id, f'сообщени доставлено {counter} пользователям')
+
 
 
 

@@ -1,7 +1,11 @@
 import os
 from dotenv import load_dotenv, find_dotenv
 
-dotenv_path = './outside/.env'
+# для пайчарм
+# dotenv_path = './outside/.env'
+# для докера
+dotenv_path = '/app/outside/.env'
+
 
 if not find_dotenv(dotenv_path):
     exit("Переменные окружения не загружены т.к отсутствует файл .env")
@@ -16,7 +20,6 @@ DEFAULT_COMMANDS = (
     ("help", "Вывести справку"),
     ("back_button", "Кукушка сколько мне лет? (на случай когда пропала кнопка)"),
     ("report_problem", "Написать администратору о проблеме")
-    # ,("test_option", "Написать администратору о проблеме")
 )
 
 DATABASE_LOCATION = os.getenv("DATABASE_LOCATION")

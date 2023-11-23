@@ -2,9 +2,9 @@ import os
 from dotenv import load_dotenv, find_dotenv
 
 # для пайчарм
-dotenv_path = './outside/.env'
+# dotenv_path = './outside/.env'
 # для докера
-# dotenv_path = '/app/outside/.env'
+dotenv_path = '/app/outside/.env'
 
 
 if not find_dotenv(dotenv_path):

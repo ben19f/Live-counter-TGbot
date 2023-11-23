@@ -148,6 +148,7 @@ def get_cell_value(tg_id, *args) -> dict:
 
 
 def update_unsubscribe_date(tg_id, date, error_text):
+    print('z nen')
     record_to_update = Subscribers.get(Subscribers.tg_id == tg_id)
     if 'bot was blocked by the user' in str(error_text):
         update_subscriber_info(tg_id, unsubscribe_date=date)

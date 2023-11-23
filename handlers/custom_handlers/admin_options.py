@@ -62,16 +62,18 @@ def send_private_message(message: Message):
 
 # =================================== отправка отчета по требованию админа юзеру
 @bot.message_handler(commands=["send_for_all"], func=lambda message: message.from_user.id == int(admin_id))
-def send_for_all_info (message: Message):
+def send_for_all_info(message: Message):
     bot.reply_to(message, f"Число подписчиков до отправки = {count_active_user()}")
     logsize = os.path.getsize(f'{LOGFILES_LOCATION}/error_logs.txt')
     for uid in get_userid_list():
         if uid != int(admin_id):
-            try:
+            # try:
                 # Попытка отправить сообщение
-                manual_print_user_info(uid)
-            except telebot.apihelper.ApiException as e:
-                update_unsubscribe_date(uid, int(datetime.now().timestamp()), str(e))
+            print('# Попытка отправить сообщение')
+            manual_print_user_info(uid)
+            print(f'test for {uid}')
+            # except telebot.apihelper.ApiException as e:
+            #     update_unsubscribe_date(uid, int(datetime.now().timestamp()), str(e))
     new_logsize = os.path.getsize(f'{LOGFILES_LOCATION}/error_logs.txt')
     if not logsize == new_logsize:
         bot.send_message(message.from_user.id, 'были ошибки при отправке')

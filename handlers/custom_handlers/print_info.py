@@ -1,8 +1,9 @@
+import telebot.apihelper
 from loader import bot
 from telebot.types import Message, CallbackQuery
 from keyboards.inline.default_inline import default_kb_inline
 from datetime import datetime, timedelta
-from database.botinfo_interaction import get_next_phrase_image, get_subscriber_info, add_request_to_tab
+from database.botinfo_interaction import get_next_phrase_image, get_subscriber_info, add_request_to_tab, update_unsubscribe_date
 from config_data.config import PHOTO_LOCATION, MAX_AGE, SOURCE_MAX_AGE, admin_id, LOGFILES_LOCATION
 import pytz
 # import os
@@ -170,25 +171,28 @@ def manual_print_user_info(tg_uid):
                 # ========= получаю статус (пожилой подросток и тд....)
                 formatted_datetime = current_datetime.strftime("%d-%m-%Y %H:%M:%S (UTC %z)").replace(offset,
                                                                                                      offset_formatted)
-                bot.send_message(tg_uid, f"Сейчас: {formatted_datetime}\n"
-                                      f"Ты уже прожил:\n"
-                                      f"--- {age_days} дней\n"
-                                      f"--- {age_hours} часов\n"
-                                      f"--- {age_minutes} минут\n\n"
-                                      f"Тебе {age_year} года/лет\n\n"
-                                      f"До ближайшего дня рождения ({next_bd.strftime('%d-%m-%Y')}) осталось:\n"
-                                      f"{dub} дней, {hub} часов, {mub} минут\n\n"
-                                      f"Ожидаемая продолжительность жизни в России {MAX_AGE} года\n"
-                                      f"(источник: {SOURCE_MAX_AGE}\)\n\n"
-                                      f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до {MAX_AGE}х лет)"
-                                      # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
-                                 )
-
+                try:
+                    bot.send_message(tg_uid, f"Сейчас: {formatted_datetime}\n"
+                                          f"Ты уже прожил:\n"
+                                          f"--- {age_days} дней\n"
+                                          f"--- {age_hours} часов\n"
+                                          f"--- {age_minutes} минут\n\n"
+                                          f"Тебе {age_year} года/лет\n\n"
+                                          f"До ближайшего дня рождения ({next_bd.strftime('%d-%m-%Y')}) осталось:\n"
+                                          f"{dub} дней, {hub} часов, {mub} минут\n\n"
+                                          f"Ожидаемая продолжительность жизни в России {MAX_AGE} года\n"
+                                          f"(источник: {SOURCE_MAX_AGE}\)\n\n"
+                                          f"Тебе осталось: {dead_day} дней, {dead_hour} часов, {dead_min} минут {emoji_smiley_devil} (до {MAX_AGE}х лет)"
+                                          # f"- Твоя возрастная категория: '{peremennaya_2}'\n"
+                                     )
+                except telebot.apihelper.ApiException as e:
+                    update_unsubscribe_date(tg_uid, int(datetime.now().timestamp()), str(e))
                 # with open(f'../../outside/images/1.jpg', 'rb') as photo:
                 with open(f'{PHOTO_LOCATION}/{image_path}', 'rb') as photo:
                     bot.send_photo(tg_uid, photo, caption=f'========================\n'
                                                                      f'{phrase}\n'
                                                                      f'========================')
+
                 bot.send_message(tg_uid, 'Для продолжения нажми на кнопку или выбери что-то из меню',
                                  reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))
             except Exception:

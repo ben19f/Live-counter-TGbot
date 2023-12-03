@@ -1,59 +1,79 @@
 from loader import bot
 from telebot.types import Message, CallbackQuery
-from telegram_bot_calendar import DetailedTelegramCalendar, LSTEP
 from keyboards.inline.default_inline import default_kb_inline
+from keyboards.inline.timezones_inline import timezones_keyboard
 from states.user_state import Subscriber
-from database.botinfo_interaction import add_subscriber, update_subscriber_info
+from keyboards.inline.calendar_inline import choice_birthday
+from database.botinfo_interaction import add_subscriber, update_subscriber_info, get_cell_value
+import pytz
+from datetime import datetime
 
+@bot.callback_query_handler(func=lambda query: query.data == 'start_registration')
+def registration(call: CallbackQuery):
+    """
+    Обработчкик нажатой кнопки 'birthday_date'
+    выполняет регистрацию юзера в БД
 
-@bot.callback_query_handler(func=lambda query: query.data == 'birthday_date')
-def get_user_data(call: CallbackQuery):
-    bot.set_state(call.from_user.id, Subscriber.birthday_date)
-    with bot.retrieve_data(call.from_user.id) as data:
-        data['subscriber_id'] = call.from_user.id
-        data['subscriber_nickname'] = call.from_user.username
-        data['subscribe_date'] = call.message.date
+    получает от юзера исходные данные:
+    - user_id
+    - tg_id
+    - текущее время
 
-        add_subscriber(data['subscriber_id'], data['subscriber_nickname'], data['subscribe_date'])
-    calendar, step = DetailedTelegramCalendar(calendar_id=1).build()
-    bot.edit_message_text(f'Выбери в календаре дату рождения\n'
-                          f'Select {LSTEP[step]}', message_id=call.message.message_id, chat_id=call.message.chat.id,
-                          reply_markup=calendar)
-
-
-@bot.callback_query_handler(func=DetailedTelegramCalendar.func(calendar_id=1))
-def get_date_birthday(c):
-    result, key, step = DetailedTelegramCalendar(calendar_id=1).process(c.data)
-    if not result and key:
-        bot.edit_message_text(f"Select {LSTEP[step]}",
-                              c.message.chat.id,
-                              c.message.message_id,
-                              reply_markup=key)
-    elif result:
-        with bot.retrieve_data(c.from_user.id) as data:
-            data['birthday_date'] = result
-        bot.edit_message_text(f"Выбрана дата рождения: {result}",
-                              c.message.chat.id,
-                              c.message.message_id)
-
-        bot.send_message(c.message.chat.id,
-                         'выбери свой часовой пояс, (если нажать "пропустить" будет указан +03:00 "Москва")',
-                         reply_markup=default_kb_inline(['UTC+2:00 - Калининград', 'UTC+3:00 - Москва', 'UTC+4:00 - Самара',
-                                                         'UTC+5:00 - Екатеринбург', 'UTC+6:00 - Омск', 'UTC+7:00 - Красноярск',
-                                                         'UTC+8:00 - Иркутск', 'UTC+9:00 - Якутия', 'UTC+10:00 - Владивосток',
-                                                         'UTC+11:00 - Магадан', 'UTC+12:00 - Камчатка', 'пропустить'],
-                                                        ['Europe/Kaliningrad-timezone', 'Europe/Moscow-timezone', 'Europe/Samara-timezone','Asia/Yekaterinburg-timezone',
-                                                         'Asia/Omsk-timezone', 'Asia/Krasnoyarsk-timezone', 'Asia/Irkutsk-timezone', 'Asia/Yakutsk-timezone',
-                                                         'Asia/Vladivostok-timezone', 'Asia/Magadan-timezone', 'Asia/Kamchatka-timezone', 'Europe/Moscow-timezone']))
-
+    заносит их в таблицу
+    """
+    # Добавить получение телефона и других открытых данных если такие остались
+    add_subscriber(call.from_user.to_dict())
+    bot.send_message(call.message.chat.id,
+                     'выбери свой часовой пояс, (если нажать "пропустить" будет указан +03:00 "Москва")',
+                     reply_markup=timezones_keyboard())
 
 @bot.callback_query_handler(func=lambda query: query.data.endswith('-timezone'))
 def get_timezone(call: CallbackQuery):
-    with bot.retrieve_data(call.from_user.id) as data:
-        data['timezone'] = call.data[0:-9]
-        update_subscriber_info(data['subscriber_id'], birthday_date=data['birthday_date'], timezone=data['timezone'] , birth_time='00:01')
+    """
+    Хендлер получает таймзону, заносит в БД, вызывает клавиатуру выбора ДР
+    """
+    # print(f'функция get_timezone получила {call.data}, в БД занесу текст: {call.data[0:-9]}')
+    update_subscriber_info(call.from_user.id, timezone=call.data[0:-9])
+    choice_birthday(call)
+
+@bot.callback_query_handler(func=lambda query: query.data.endswith('-birthday_date'))
+def get_birthday_date(call: CallbackQuery):
+    '''
+    Это задел под вопрос о времени рождения
+    сейчас получает дату рождения
+    "2018-10-12"
+    и передает в следующую функцию строку дата+время (
+    "2018-10-12-00-00-01"
+    '''
+    birth_time = '00-00-01'
+    birthday_date = call.data[0:-13]
+    birth_datetime = birthday_date + birth_time
+    get_birthday_datetime(call, birth_datetime)
+
+
+@bot.callback_query_handler(func=lambda query: query.data.endswith('-birth_datetime'))
+def get_birthday_datetime(call: CallbackQuery, birth_datetime: str):
+    """
+    Функция получает строку дата+время (
+    '2018-10-12-00-00-01'
+    получает из бд часовой пояс
+    преобразует дату рождения в тайм штамп с учетом часового пояса
+    заносит дату рождения в БД
+    """
+    date_format = "%Y-%m-%d-%H-%M-%S"
+    timezone_str = get_cell_value(call.from_user.id, 'timezone').get('timezone')
+    # Определение часового пояса
+    timezone = pytz.timezone(timezone_str)
+    # Преобразование строки в объект datetime
+    date_object = datetime.strptime(birth_datetime, date_format)
+    # Преобразование объекта datetime в объект datetime с учетом часового пояса
+    localized_date_object = timezone.localize(date_object)
+    # Получение timestamp
+    timestamp_birth_datetime = int(localized_date_object.timestamp())
+    # записываю дату рождения в таблицу
+    update_subscriber_info(call.from_user.id, birthday_date=timestamp_birth_datetime)
 
     bot.edit_message_text("Данные записаны!", message_id=call.message.message_id,
                           chat_id=call.message.chat.id, reply_markup=None)
     bot.send_message(call.from_user.id, 'Теперь можешь нажимать на кнопку',
-                     reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print result']))
+                     reply_markup=default_kb_inline(['Кукушка сколько мне лет?'], ['print_result']))

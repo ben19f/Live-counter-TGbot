@@ -1,5 +1,5 @@
 import telebot
-
+import time
 from loader import bot
 from telebot.types import Message, CallbackQuery
 from database.botinfo_interaction import get_userid_list, update_unsubscribe_date
@@ -29,6 +29,7 @@ def send_advert_text(message: Message):
     bot.set_state(message.from_user.id, Admin.after, message.chat.id)
     counter = 0
     for uid in get_userid_list():
+        time.sleep(0.3)
         try:
             # Попытка отправить сообщение
             bot.send_message(uid, f'{message.text}')
@@ -76,6 +77,7 @@ def send_advert_text(call: CallbackQuery):
     bot.set_state(call.from_user.id, Admin.after, call.message.chat.id)
     counter = 0
     for uid in get_userid_list():
+        time.sleep(0.3)
         try:
             with bot.retrieve_data(call.from_user.id, call.message.chat.id) as data:
             # Попытка отправить сообщение

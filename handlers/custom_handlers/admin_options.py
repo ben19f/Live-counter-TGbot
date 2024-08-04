@@ -9,6 +9,7 @@ from keyboards.inline.default_inline import default_kb_inline
 from database.botinfo_interaction import get_cell_value
 from handlers.custom_handlers.print_info import manual_print_user_info
 import os
+import time
 
 @bot.message_handler(commands=["admin"], func=lambda message: message.from_user.id == int(admin_id))
 def print_admin_commands(message: Message):
@@ -66,12 +67,13 @@ def send_for_all_info(message: Message):
     bot.reply_to(message, f"Число подписчиков до отправки = {count_active_user()}")
     logsize = os.path.getsize(f'{LOGFILES_LOCATION}/error_logs.txt')
     for uid in get_userid_list():
+        time.sleep(0.3)
         if uid != int(admin_id):
             # try:
                 # Попытка отправить сообщение
-            print('# Попытка отправить сообщение')
+            # print('# Попытка отправить сообщение')
             manual_print_user_info(uid)
-            print(f'test for {uid}')
+            # print(f'test for {uid}')
             # except telebot.apihelper.ApiException as e:
             #     update_unsubscribe_date(uid, int(datetime.now().timestamp()), str(e))
     new_logsize = os.path.getsize(f'{LOGFILES_LOCATION}/error_logs.txt')
